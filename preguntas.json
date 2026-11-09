@@ -1,5 +1,275 @@
 [
   {
+    "id": 59,
+    "tema": "Fibromialgia - Tratamiento",
+    "pregunta": "Mujer de 35 años consulta por dolor generalizado de más de 6 meses de evolución, fatiga constante y sueño no reparador. Al examen no presenta signos de sinovitis, pero tiene dolor a la palpación en múltiples puntos sensibles. Los laboratorios (VSG, PCR, TSH, perfil reumatológico) son estrictamente normales. ¿Qué tratamiento farmacológico está formalmente recomendado y cuenta con mayor nivel de evidencia para el control del dolor y el sueño en esta paciente?",
+    "alternativas": [
+      "A) Prednisona a dosis bajas",
+      "B) Antiinflamatorios no esteroideos (AINEs) en monoterapia crónica",
+      "C) Metotrexato",
+      "D) Duloxetina o Pregabalina",
+      "E) Opioides fuertes (oxicodona)"
+    ],
+    "respuesta": "D",
+    "explicacion": "La fibromialgia es un trastorno de sensibilización central del dolor. Los glucocorticoides y los AINEs no son efectivos. Los neuromoduladores (pregabalina, gabapentina) y los antidepresivos duales (duloxetina) o tricíclicos (amitriptilina) son la piedra angular del tratamiento farmacológico, siempre acompañados de ejercicio aeróbico."
+  },
+  {
+    "id": 60,
+    "tema": "Sarcoidosis",
+    "pregunta": "Varón de 30 años, afrodescendiente, presenta tos seca persistente y disnea de esfuerzo. La radiografía de tórax revela adenopatías hiliares bilaterales simétricas. En el laboratorio destaca hipercalcemia. La biopsia transbronquial evidencia granulomas no caseificantes. ¿Cuál de los siguientes marcadores séricos es más probable encontrar elevado y orienta a la actividad de esta enfermedad?",
+    "alternativas": [
+      "A) Enzima convertidora de angiotensina (ECA)",
+      "B) Anticuerpos anti-péptido cíclico citrulinado (anti-CCP)",
+      "C) Procalcitonina",
+      "D) Factor reumatoide",
+      "E) Interferón gamma release assay (IGRA)"
+    ],
+    "respuesta": "A",
+    "explicacion": "La sarcoidosis se caracteriza por granulomas no caseificantes. Las células epitelioides de estos granulomas secretan grandes cantidades de ECA (elevada en ~75% de los pacientes con enfermedad activa) y también 1-alfa-hidroxilasa, que activa la vitamina D y explica la hipercalcemia."
+  },
+  {
+    "id": 61,
+    "tema": "Hiperkalemia - Manejo de Emergencia",
+    "pregunta": "Paciente renal crónico ingresa por emergencia con parestesias y debilidad muscular severa. Su EKG evidencia ondas T picudas y simétricas, pérdida de la onda P y ensanchamiento del complejo QRS. El potasio sérico es de 7.5 mEq/L. Para estabilizar inmediatamente la membrana miocárdica y prevenir arritmias letales (fibrilación ventricular), ¿cuál debe ser la primera indicación médica?",
+    "alternativas": [
+      "A) Insulina regular más dextrosa al 33%",
+      "B) Furosemida endovenosa",
+      "C) Resinas de intercambio iónico (Kayexalate)",
+      "D) Salbutamol nebulizado",
+      "E) Gluconato de calcio al 10% endovenoso"
+    ],
+    "respuesta": "E",
+    "explicacion": "La insulina con dextrosa y el salbutamol meten el potasio a la célula y bajan sus niveles séricos. El gluconato de calcio no cambia el potasio, pero actúa en minutos antagonizando su toxicidad sobre la membrana cardíaca. Con alteraciones en el EKG, es la prioridad absoluta."
+  },
+  {
+    "id": 62,
+    "tema": "Tamizaje de Cáncer de Cuello Uterino - Prueba VPH",
+    "pregunta": "Mujer de 35 años, asintomática, con resultados previos normales, acude a tamizaje ginecológico. Según la norma técnica nacional (MINSA) y recomendaciones internacionales actuales, si se le realiza la prueba molecular para detección de VPH (Virus del Papiloma Humano) de alto riesgo y el resultado es NEGATIVO, ¿en cuánto tiempo debería realizarse el próximo tamizaje molecular rutinario?",
+    "alternativas": [
+      "A) En 5 años",
+      "B) En 1 año",
+      "C) En 3 años",
+      "D) A los 6 meses",
+      "E) En 10 años"
+    ],
+    "respuesta": "A",
+    "explicacion": "Las guías actuales usan la prueba molecular de VPH como tamizaje primario. Por su alto valor predictivo negativo, si la prueba es negativa en mujeres de riesgo promedio (30 a 65 años), es seguro espaciar el siguiente tamizaje a 5 años."
+  },
+  {
+    "id": 63,
+    "tema": "Lupus Eritematoso Sistémico - Terapia de Base",
+    "pregunta": "Mujer de 26 años recientemente diagnosticada de LES manifestado con eritema malar, poliartritis y serositis leve (sin compromiso renal ni neurológico). ¿Qué fármaco base debe recibir de forma crónica para mantener la remisión, prevenir recaídas, reducir el riesgo cardiovascular y mejorar la sobrevida global?",
+    "alternativas": [
+      "A) Rituximab",
+      "B) Ciclofosfamida",
+      "C) Azatioprina",
+      "D) Metilprednisolona en pulsos",
+      "E) Hidroxicloroquina"
+    ],
+    "respuesta": "E",
+    "explicacion": "Todo paciente con LES debe recibir hidroxicloroquina como terapia de base, salvo contraindicación absoluta (por ejemplo, toxicidad retiniana grave). Es el único fármaco que ha demostrado de forma consistente aumentar la sobrevida global."
+  },
+  {
+    "id": 64,
+    "tema": "Arteritis de Células Gigantes (Temporal)",
+    "pregunta": "Mujer de 75 años con antecedente de polimialgia reumática consulta por cefalea hemicraneana temporal severa de inicio reciente, claudicación de la mandíbula al masticar y un episodio transitorio de amaurosis en ojo derecho. VSG: 105 mm/h. Debido a la sospecha clínica y el alto riesgo, ¿cuál es el manejo inicial prioritario que NO debe retrasarse?",
+    "alternativas": [
+      "A) Indicar plasmaféresis de urgencia",
+      "B) Iniciar altas dosis de glucocorticoides (ej. prednisona o metilprednisolona)",
+      "C) Iniciar inmunoglobulina endovenosa",
+      "D) Administrar anticoagulación plena con heparina",
+      "E) Realizar la biopsia de la arteria temporal antes de iniciar fármacos"
+    ],
+    "respuesta": "B",
+    "explicacion": "Es el cuadro clásico de arteritis de células gigantes. La amaurosis transitoria es una alerta roja de isquemia del nervio óptico. Los corticoides a dosis altas se inician de inmediato para evitar la ceguera permanente; nunca se retrasa el tratamiento esperando la biopsia."
+  },
+  {
+    "id": 65,
+    "tema": "Cáncer Colorrectal - Test FIT Positivo",
+    "pregunta": "Varón de 62 años sin factores de riesgo conocidos ni antecedentes familiares acude a control. Se realiza una prueba de sangre oculta en heces inmunoquímica (FIT) que resulta POSITIVA. ¿Cuál es el procedimiento diagnóstico de elección a seguir?",
+    "alternativas": [
+      "A) Repetir el test FIT para confirmar el resultado",
+      "B) Tomografía axial computarizada con contraste de abdomen y pelvis",
+      "C) Marcador tumoral sérico Antígeno Carcinoembrionario (CEA)",
+      "D) Colonoscopia completa",
+      "E) Tránsito intestinal con bario"
+    ],
+    "respuesta": "D",
+    "explicacion": "En el tamizaje poblacional, todo test de sangre oculta en heces positivo tiene indicación directa de colonoscopia total. Es diagnóstica (visualiza pólipos o cáncer) y terapéutica (permite resecar pólipos premalignos y tomar biopsias)."
+  },
+  {
+    "id": 66,
+    "tema": "Gota - Mecanismo del Alopurinol",
+    "pregunta": "Varón de 58 años, bebedor frecuente de cerveza, acude por un segundo episodio de artritis gotosa aguda en el primer ortejo del pie (podagra) en el último año. Su nivel de ácido úrico intercrisis es de 9.5 mg/dL. Tras resolver la crisis aguda, usted indica profilaxis crónica con alopurinol. ¿Cuál es el mecanismo de acción de este fármaco?",
+    "alternativas": [
+      "A) Inhibición de la enzima xantina oxidasa",
+      "B) Aumento directo de la excreción renal de ácido úrico (uricosúrico)",
+      "C) Inhibición de la fagocitosis por los microtúbulos del neutrófilo",
+      "D) Degradación directa del ácido úrico a alantoína",
+      "E) Bloqueo de los receptores de interleucina-1 (IL-1)"
+    ],
+    "respuesta": "A",
+    "explicacion": "El alopurinol (igual que el febuxostat) bloquea la xantina oxidasa, que convierte la hipoxantina en xantina y la xantina en ácido úrico, y así reduce su síntesis. La colchicina (opción C) se usa en la crisis aguda; el probenecid es uricosúrico (opción B); la pegloticasa degrada el ácido úrico a alantoína (opción D)."
+  },
+  {
+    "id": 67,
+    "tema": "Cáncer de Próstata - Tamizaje",
+    "pregunta": "Varón de 55 años, afrodescendiente, con padre fallecido por cáncer prostático, acude al urólogo para despistaje (screening) de esta patología, al ser considerado grupo de alto riesgo. Según el estándar clínico actual, este tamizaje se debe realizar combinando obligatoriamente el tacto rectal (TR) y:",
+    "alternativas": [
+      "A) Fosfatasa ácida prostática",
+      "B) Antígeno Carcinoembrionario (CEA)",
+      "C) Alfa-fetoproteína (AFP)",
+      "D) Testosterona libre sérica",
+      "E) Antígeno Prostático Específico (PSA) en sangre"
+    ],
+    "respuesta": "E",
+    "explicacion": "El tamizaje estándar del cáncer de próstata es el binomio tacto rectal (consistencia pétrea, nódulos) más PSA en sangre. En grupos de alto riesgo se inicia desde los 40 a 45 años; en riesgo promedio, desde los 50."
+  },
+  {
+    "id": 68,
+    "tema": "ERC - Anemia",
+    "pregunta": "Paciente de 60 años con Enfermedad Renal Crónica en estadio V (en hemodiálisis). Sus laboratorios muestran Hemoglobina de 8.5 g/dL, VCM 90 fL, Ferritina 400 ng/mL y saturación de transferrina de 35%. No presenta sangrado activo. ¿Cuál es la causa primaria de su anemia y el pilar terapéutico de elección en este momento?",
+    "alternativas": [
+      "A) Déficit de eritropoyetina / Uso de agentes estimulantes de la eritropoyesis (EPO)",
+      "B) Hemólisis mecánica en el dializador / Esplenectomía",
+      "C) Ferropenia severa / Administración de hierro endovenoso",
+      "D) Déficit de vitamina B12 / Inyecciones de Cianocobalamina",
+      "E) Supresión medular por toxinas urémicas / Transfusiones regulares de paquetes globulares"
+    ],
+    "respuesta": "A",
+    "explicacion": "La causa principal de la anemia en la ERC avanzada es la falta de eritropoyetina, que se sintetiza en el intersticio peritubular del riñón. Como el hierro está en metas (ferritina > 100 y saturación > 20%), corresponde iniciar agentes estimulantes de la eritropoyesis (ej. epoetina alfa) para mantener la Hb entre 10 y 11.5 g/dL."
+  },
+  {
+    "id": 69,
+    "tema": "Lupus Eritematoso Sistémico - Nefritis Lúpica",
+    "pregunta": "Mujer de 24 años con artralgias, rash fotosensible y edema de miembros inferiores. El examen de orina revela proteinuria de 2.5 g/24h y cilindros celulares. ¿Qué anticuerpo tiene mayor especificidad y correlación directa con la actividad de su afectación renal (nefritis lúpica)?",
+    "alternativas": [
+      "A) Anti-Ro / SSA",
+      "B) Anti-Sm",
+      "C) Anti-DNA bicatenario (anti-dsDNA)",
+      "D) Anti-histona"
+    ],
+    "respuesta": "C",
+    "explicacion": "Los anti-dsDNA son altamente específicos del LES y, a diferencia de los anti-Sm (también muy específicos), sus títulos fluctúan con la actividad de la enfermedad, sobre todo en la nefritis lúpica. Los anti-histona se asocian al lupus inducido por fármacos."
+  },
+  {
+    "id": 70,
+    "tema": "Pseudogota - Pirofosfato de Calcio",
+    "pregunta": "Varón de 65 años acude por dolor agudo, eritema e impotencia funcional en rodilla derecha de 12 horas de evolución. La artrocentesis revela líquido sinovial inflamatorio (25,000 leucocitos/uL) y el estudio microscópico muestra cristales intracelulares romboidales con birrefringencia positiva débil. ¿Cuál es el diagnóstico más probable?",
+    "alternativas": [
+      "A) Gota (cristales de urato monosódico)",
+      "B) Enfermedad por depósito de pirofosfato cálcico / Pseudogota",
+      "C) Artritis séptica estafilocócica",
+      "D) Artrosis erosiva (cristales de hidroxiapatita)"
+    ],
+    "respuesta": "B",
+    "explicacion": "Los cristales de pirofosfato de calcio son romboidales y tienen birrefringencia positiva débil. Los de gota tienen forma de aguja y birrefringencia negativa fuerte. La rodilla es la articulación más afectada en la pseudogota."
+  },
+  {
+    "id": 71,
+    "tema": "Dermatomiositis",
+    "pregunta": "Mujer de 50 años presenta debilidad muscular proximal simétrica progresiva. Al examen físico destaca exantema violáceo periorbitario (eritema heliotropo) y pápulas eritematodescamativas en el dorso de las articulaciones metacarpofalángicas (pápulas de Gottron). Dada la sospecha clínica, ¿qué acción médica es prioritaria tras confirmar el diagnóstico?",
+    "alternativas": [
+      "A) Resonancia magnética cerebral",
+      "B) Despistaje oncológico completo para neoplasias ocultas",
+      "C) Determinación de anticuerpos anti-centrómero",
+      "D) Biopsia de nervio sural"
+    ],
+    "respuesta": "B",
+    "explicacion": "La dermatomiositis del adulto tiene una fuerte asociación paraneoplásica (15 a 30% de los casos, sobre todo cáncer de ovario, pulmón, páncreas y mama). El cribado oncológico es obligatorio al momento del diagnóstico."
+  },
+  {
+    "id": 72,
+    "tema": "Esclerosis Sistémica - Crisis Renal Esclerodérmica",
+    "pregunta": "Mujer de 45 años con diagnóstico de esclerosis sistémica difusa es llevada a emergencia por cefalea intensa y visión borrosa. PA: 220/120 mmHg. Laboratorio: Creatinina subió de 0.8 a 2.5 mg/dL y hay presencia de esquistocitos en frotis. ¿Cuál es el fármaco de elección que salva la vida en esta complicación?",
+    "alternativas": [
+      "A) Glucocorticoides a altas dosis",
+      "B) Bloqueadores de canales de calcio (Amlodipino)",
+      "C) Inhibidores de la enzima convertidora de angiotensina (IECA - Captopril)",
+      "D) Beta bloqueadores (Propranolol)"
+    ],
+    "respuesta": "C",
+    "explicacion": "Es una crisis renal esclerodérmica: hipertensión maligna, IRA y anemia hemolítica microangiopática. Los IECA son el pilar del tratamiento aunque la creatinina esté elevada, porque revierten el vasoespasmo renal. Los corticoides a dosis altas son un factor de riesgo para desencadenarla."
+  },
+  {
+    "id": 73,
+    "tema": "Vasculitis - Granulomatosis con Poliangeítis",
+    "pregunta": "Varón de 55 años con historia de sinusitis crónica destructiva y otitis media. Ingresa por hemoptisis, disnea y hematuria dismórfica. En el laboratorio destacan anticuerpos c-ANCA (anti-PR3) fuertemente positivos. ¿Cuál es el diagnóstico más probable?",
+    "alternativas": [
+      "A) Granulomatosis eosinofílica con poliangeítis (Churg-Strauss)",
+      "B) Poliangeítis microscópica (PAM)",
+      "C) Granulomatosis con poliangeítis (Wegener)",
+      "D) Arteritis de Takayasu"
+    ],
+    "respuesta": "C",
+    "explicacion": "La afectación de la vía respiratoria superior (sinusitis destructiva), la inferior (nódulos cavitados o hemorragia alveolar) y el riñón (glomerulonefritis), junto con c-ANCA anti-PR3 positivo, definen la granulomatosis con poliangeítis (Wegener). La PAM suele ser p-ANCA anti-MPO, y Churg-Strauss cursa con asma y eosinofilia."
+  },
+  {
+    "id": 74,
+    "tema": "Hiponatremia - SIADH",
+    "pregunta": "Mujer de 68 años con diagnóstico de cáncer microcítico de pulmón. En sus laboratorios prequimioterapia se halla Na+ sérico de 122 mEq/L, osmolaridad sérica 250 mOsm/kg, osmolaridad urinaria 500 mOsm/kg y Na+ urinario > 40 mEq/L. Clínicamente está euvolémica y con confusión leve. ¿Cuál es la medida terapéutica inicial de elección?",
+    "alternativas": [
+      "A) Suero salino hipertónico al 3% en bolo",
+      "B) Restricción hídrica y tratamiento de la enfermedad de fondo",
+      "C) Suero salino fisiológico al 0.9% a chorro",
+      "D) Furosemida endovenosa dosis altas"
+    ],
+    "respuesta": "B",
+    "explicacion": "Cumple criterios de SIADH paraneoplásico. Al estar euvolémica y con síntomas neurológicos leves, la primera línea es la restricción hídrica (500 a 800 ml/día) más el tratamiento del tumor. El suero hipertónico al 3% se reserva para síntomas severos (convulsiones, coma)."
+  },
+  {
+    "id": 75,
+    "tema": "Injuria Renal Aguda - Necrosis Tubular Aguda",
+    "pregunta": "Varón de 40 años que sufre gran quemadura, requiriendo intubación y soporte hemodinámico. Al 3er día desarrolla oliguria y la creatinina sube a 3.0 mg/dL. El examen de orina muestra: FeNa de 3%, Sodio urinario de 50 mEq/L, osmolaridad urinaria de 300 mOsm/kg y presencia de cilindros granulosos marrón fangoso. ¿Qué tipo de injuria renal presenta?",
+    "alternativas": [
+      "A) Fracaso renal prerrenal",
+      "B) Necrosis tubular aguda (IRA intrínseca)",
+      "C) Nefritis intersticial aguda",
+      "D) Fracaso renal postrenal"
+    ],
+    "respuesta": "B",
+    "explicacion": "La hipotensión sostenida del gran quemado causó isquemia renal (NTA isquémica). Los índices de daño tubular (FeNa > 2%, sodio urinario alto, orina no concentrada y cilindros granulosos marrón fangoso) la diferencian del patrón prerrenal, donde el FeNa sería < 1%."
+  },
+  {
+    "id": 76,
+    "tema": "ERC - Alteraciones del Metabolismo Óseo-Mineral",
+    "pregunta": "Paciente de 65 años con Enfermedad Renal Crónica estadio 4 por nefropatía diabética. ¿Qué perfil bioquímico relacionado con el metabolismo óseo-mineral es el más característico y esperado en esta etapa?",
+    "alternativas": [
+      "A) Hipocalcemia, hiperfosfatemia, hiperparatiroidismo secundario, descenso de calcitriol",
+      "B) Hipercalcemia, hipofosfatemia, hiperparatiroidismo primario, aumento de calcitriol",
+      "C) Hipocalcemia, hipofosfatemia, paratohormona suprimida",
+      "D) Hipercalcemia, hiperfosfatemia, paratohormona suprimida"
+    ],
+    "respuesta": "A",
+    "explicacion": "Al caer el filtrado glomerular se retiene fósforo (hiperfosfatemia) y el riñón deja de activar la vitamina D (cae el calcitriol), lo que produce hipocalcemia. Ambos factores estimulan la paratiroides y causan hiperparatiroidismo secundario."
+  },
+  {
+    "id": 77,
+    "tema": "Tamizaje de Cáncer de Mama",
+    "pregunta": "Según los protocolos internacionales estándar y guías MINSA de Perú, ¿cuál es el método de elección y la pauta de inicio para el despistaje de cáncer de mama en mujeres de riesgo poblacional promedio?",
+    "alternativas": [
+      "A) Autoexamen de mama mensual desde los 20 años sin apoyo de imágenes",
+      "B) Mamografía de tamizaje, rutinariamente recomendada a partir de los 50 años",
+      "C) Resonancia magnética de mamas anual desde los 40 años",
+      "D) Ecografía mamaria bilateral anual desde los 30 años"
+    ],
+    "respuesta": "B",
+    "explicacion": "El MINSA y las guías preventivas recomiendan iniciar el tamizaje con mamografía a partir de los 50 años en mujeres de riesgo promedio (anual o bienal según la guía, hasta los 69 a 74 años). La ecografía es complementaria, no un método de tamizaje poblacional."
+  },
+  {
+    "id": 78,
+    "tema": "Cáncer Gástrico - Ganglio de Virchow",
+    "pregunta": "Varón de 65 años con dispepsia crónica, saciedad precoz, pérdida de peso severa y anemia ferropénica. Al examen físico se palpa una adenopatía indurada y no dolorosa en la fosa supraclavicular izquierda. ¿Qué nombre recibe este hallazgo y qué indica clínicamente?",
+    "alternativas": [
+      "A) Ganglio de la Hermana María José; metástasis a pared abdominal",
+      "B) Signo de Blumer; metástasis al fondo de saco de Douglas",
+      "C) Ganglio de Virchow; indica enfermedad metastásica avanzada (frecuentemente origen gástrico/abdominal)",
+      "D) Tumor de Krukenberg; metástasis hepática primaria"
+    ],
+    "respuesta": "C",
+    "explicacion": "El ganglio de Virchow (adenopatía supraclavicular izquierda) recibe el drenaje linfático abdominal a través del conducto torácico. En un paciente con sospecha de cáncer gástrico indica metástasis a distancia (estadio IV). Los demás son también signos de diseminación: Hermana María José (ombligo), Blumer (fondo de saco) y Krukenberg (ovario)."
+  },
+  {
     "id": 1,
     "tema": "Miocardiopatía Dilatada",
     "pregunta": "Paciente de 55 años con disnea progresiva de 3 meses, ortopnea y edema de miembros inferiores. Ecocardiograma: dilatación de las 4 cavidades con FEVI del 25%. ¿Cuál es el pilar terapéutico que ha demostrado reducir mortalidad?",

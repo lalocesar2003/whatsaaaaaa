@@ -45,19 +45,21 @@ El servidor corre en **UTC**, pero `index.js` fija `process.env.TZ = 'America/Li
 - **Duración de la sesión:** unas 4 h 35 min.
 - **Ventana:** de 09:00 a 23:00 (`timeWindow`). La hora de **inicio** se sortea entre las 09:00 y la hora que permite terminar antes de las 23:00 (hoy, 18:25). Ver `getQuizStartWindow()` en `quiz.js`.
 - **Reinicios:** si el bot se reinicia a mitad de la sesión, retoma las preguntas que falten del día. El conteo usa la fecha de Perú.
+- **Orden:** se envía la primera pregunta de `preguntas.json` que aún no se haya enviado. Para que unas preguntas salgan primero, ponlas al inicio del archivo.
 - **Rotación:** cuando se envían todas las preguntas del banco, el ciclo vuelve a empezar.
 
-### Banco de preguntas (`preguntas.json`), 58 preguntas
+### Banco de preguntas (`preguntas.json`), 78 preguntas
 
 - **1–28:** cardiología, gastroenterología y neurología.
 - **29–48:** infecciosas (MRSA, tifoidea, dengue, malaria, VIH, ofidismo), respiratorio (insuficiencia respiratoria, NAC, TBC, EPOC, asma, derrame pleural), cardiovascular (FA, insuficiencia cardiaca, crisis hipertensiva, IAMCEST) y endocrino (DM2, Graves, Cushing, Addison).
 - **49–58:** endocrinología (nefropatía diabética, nódulo tiroideo, hiperparatiroidismo, Addison, Sheehan, feocromocitoma) y reumatología (gota, artritis reumatoide, esclerosis sistémica, Wegener).
+- **59–78** (al inicio del archivo, para que salgan primero): fibromialgia, sarcoidosis, hiperkalemia, LES, arteritis de células gigantes, gota, pseudogota, dermatomiositis, esclerosis sistémica, Wegener, SIADH, NTA, ERC (anemia y metabolismo óseo) y tamizaje oncológico (cuello uterino, colorrectal, próstata, mama, gástrico).
 
 Formato de cada pregunta:
 
 ```json
 {
-  "id": 59,
+  "id": 79,
   "tema": "...",
   "pregunta": "...",
   "alternativas": ["A) ...", "B) ...", "C) ...", "D) ..."],
