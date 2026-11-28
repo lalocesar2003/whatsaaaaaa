@@ -1,5 +1,265 @@
 [
   {
+    "id": 79,
+    "tema": "Renal - Síndrome Nefrótico y Nefrítico",
+    "pregunta": "Varón de 28 años acude por edema palpebral matutino, cefalea y orina oscura 14 días después de una faringoamigdalitis estreptocócica. PA 165/100 mmHg y edema bimaleolar leve. Laboratorio: creatinina 1.9 mg/dL, C3 disminuido, C4 normal, sedimento urinario con hematíes dismórficos y cilindros hemáticos, proteinuria 1.4 g/24 h. ¿Cuál es el diagnóstico sindrómico y el mecanismo fisiopatológico característico?",
+    "alternativas": [
+      "A) Síndrome nefrótico por hiperfiltración glomerular y pérdida selectiva de albúmina",
+      "B) Síndrome nefrítico con activación exclusiva de la vía clásica del complemento",
+      "C) Síndrome nefrítico por inflamación glomerular mediada por inmunocomplejos y activación de la vía alterna del complemento",
+      "D) Síndrome nefrótico impuro secundario a trombosis de la vena renal"
+    ],
+    "respuesta": "C",
+    "explicacion": "La glomerulonefritis postestreptocócica cursa con síndrome nefrítico (hematuria dismórfica, cilindros hemáticos, HTA, edema, proteinuria en rango no nefrótico) e hipocomplementemia con C3 bajo y C4 normal por activación de la vía alterna."
+  },
+  {
+    "id": 80,
+    "tema": "Renal - Glomerulopatías Primarias",
+    "pregunta": "Varón de 52 años consulta por edemas progresivos de 2 meses de evolución. Laboratorio: proteinuria 6.8 g/24 h, albúmina sérica 2.2 g/dL, colesterol total 340 mg/dL, creatinina normal. Presenta súbitamente dolor en flanco izquierdo y hematuria macroscópica. Se detectan anticuerpos anti-PLA2R positivos. ¿Cuál es la glomerulopatía primaria más probable y su complicación aguda?",
+    "alternativas": [
+      "A) Nefropatía membranosa complicada con trombosis de la vena renal",
+      "B) Glomeruloesclerosis focal y segmentaria complicada con pielonefritis enfisematosa",
+      "C) Enfermedad de cambios mínimos complicada con necrosis papilar aguda",
+      "D) Nefropatía por IgA complicada con litiasis coraliforme"
+    ],
+    "respuesta": "A",
+    "explicacion": "Los anticuerpos anti-PLA2R son altamente específicos de la nefropatía membranosa primaria, que es la glomerulopatía con mayor riesgo de eventos tromboembólicos, especialmente la trombosis de la vena renal."
+  },
+  {
+    "id": 81,
+    "tema": "Renal - El Riñón en Enfermedad Crónica",
+    "pregunta": "Mujer de 64 años con diabetes mellitus tipo 2 de 15 años de evolución e hipertensión arterial acude a control con TFG estimada de 38 mL/min/1.73 m² (estadio G3b) y relación albúmina/creatinina urinaria de 420 mg/g (A3). Potasio sérico 4.4 mEq/L, PA 138/84 mmHg. ¿Qué combinación farmacológica ha demostrado mayor beneficio nefroprotector para frenar la progresión de la enfermedad renal crónica en esta paciente?",
+    "alternativas": [
+      "A) Furosemida más amlodipino",
+      "B) Enalapril más losartán en terapia dual combinada",
+      "C) Hidroclorotiazida más alopurinol",
+      "D) Inhibidor de la ECA (o ARA-II) asociado a un inhibidor de SGLT2"
+    ],
+    "respuesta": "D",
+    "explicacion": "Según las guías KDIGO, el bloqueo del eje SRAA (IECA o ARA-II) más un inhibidor de SGLT2 reduce significativamente la progresión de la ERC diabética albuminúrica y el riesgo cardiovascular. El bloqueo dual IECA + ARA-II está contraindicado."
+  },
+  {
+    "id": 82,
+    "tema": "Renal - Infección del Tracto Urinario",
+    "pregunta": "Mujer de 32 años, gestante de 22 semanas, acude a emergencia por fiebre de 38.9 °C, escalofríos, náuseas y dolor lumbar derecho intenso de 24 horas de evolución. Puñopercusión lumbar derecha positiva. Examen de orina: leucocituria masiva, nitritos positivos y cilindros leucocitarios. ¿Cuál es la conducta terapéutica inicial más adecuada?",
+    "alternativas": [
+      "A) Nitrofurantoína oral 100 mg cada 12 horas por 5 días de forma ambulatoria",
+      "B) Hospitalización e inicio de antibioticoterapia endovenosa con ceftriaxona",
+      "C) Ciprofloxacino endovenoso 400 mg cada 12 horas por 7 días",
+      "D) Fosfomicina trometamol 3 g vía oral en dosis única y control en 48 horas"
+    ],
+    "respuesta": "B",
+    "explicacion": "La pielonefritis aguda en gestantes requiere hospitalización y antibióticos parenterales seguros en el embarazo, como la ceftriaxona. Las fluoroquinolonas están contraindicadas, y la nitrofurantoína y la fosfomicina no alcanzan concentraciones adecuadas en el parénquima renal."
+  },
+  {
+    "id": 83,
+    "tema": "Renal - Nefrolitiasis",
+    "pregunta": "Varón de 46 años llega a emergencia por cólico renal izquierdo intenso que cede parcialmente con AINEs. Horas después desarrolla fiebre de 39.2 °C, escalofríos, taquicardia (118 lpm) y PA 88/54 mmHg. La tomografía sin contraste muestra un cálculo de 9 mm en el uréter proximal izquierdo con hidronefrosis moderada. ¿Cuál es la prioridad terapéutica inmediata tras iniciar reanimación y antibióticos endovenosos?",
+    "alternativas": [
+      "A) Descompresión urinaria urgente mediante catéter doble J o nefrostomía percutánea",
+      "B) Litotricia extracorpórea por ondas de choque de emergencia",
+      "C) Administración de tamsulosina y observación por 48 horas para expulsión espontánea",
+      "D) Ureteroscopía con litotricia láser inmediata para extraer el cálculo"
+    ],
+    "respuesta": "A",
+    "explicacion": "La uropatía obstructiva infectada con sepsis (pielonefritis obstructiva) es una emergencia urológica que exige descompresión inmediata de la vía urinaria. El tratamiento definitivo del cálculo se difiere hasta resolver la infección."
+  },
+  {
+    "id": 84,
+    "tema": "Onco - Prevención y Despistaje del Cáncer",
+    "pregunta": "Respecto a las estrategias de prevención secundaria y tamizaje oncológico en población de riesgo promedio según guías vigentes, ¿cuál de las siguientes afirmaciones es correcta?",
+    "alternativas": [
+      "A) El tamizaje de cáncer colorrectal debe iniciarse a los 55 años únicamente mediante antígeno carcinoembrionario (CEA) sérico",
+      "B) La vacuna contra el VPH sustituye completamente la necesidad de realizar pruebas de tamizaje de cáncer de cuello uterino en mujeres mayores de 30 años",
+      "C) La mamografía de tamizaje debe complementarse de rutina con resonancia magnética anual en todas las mujeres mayores de 40 años",
+      "D) El tamizaje de cáncer colorrectal en adultos de riesgo promedio se inicia a los 45 años mediante colonoscopía cada 10 años o prueba inmunoquímica fecal (FIT) anual"
+    ],
+    "respuesta": "D",
+    "explicacion": "Las guías actuales recomiendan iniciar el cribado de cáncer colorrectal a los 45 años en población de riesgo promedio, con colonoscopía cada 10 años o FIT anual. El CEA no sirve para tamizaje y la vacuna contra el VPH no elimina la necesidad del cribado cervical."
+  },
+  {
+    "id": 85,
+    "tema": "Onco - Cáncer de Mama",
+    "pregunta": "Mujer de 49 años con carcinoma ductal infiltrante de mama derecha de 3.2 cm, ganglio axilar palpable positivo y sin metástasis a distancia. La inmunohistoquímica reporta: receptores de estrógeno (RE) positivos 90%, receptores de progesterona (RP) positivos 80%, HER2 positivo (3+ por IHQ) y Ki-67 de 35%. ¿Qué terapia dirigida específica es indispensable incluir en su esquema sistémico?",
+    "alternativas": [
+      "A) Osimertinib",
+      "B) Olaparib en monoterapia como primera línea absoluta",
+      "C) Trastuzumab (con o sin pertuzumab) junto a quimioterapia, seguido de hormonoterapia",
+      "D) Pembrolizumab en monoterapia sin quimioterapia"
+    ],
+    "respuesta": "C",
+    "explicacion": "Todo cáncer de mama invasor HER2 positivo (3+) requiere bloqueo anti-HER2 (trastuzumab, con o sin pertuzumab) combinado con quimioterapia. Como además tiene receptores hormonales positivos, después recibe hormonoterapia adyuvante."
+  },
+  {
+    "id": 86,
+    "tema": "Onco - Cáncer de Cuello Uterino",
+    "pregunta": "Mujer de 44 años acude por sinusorragia y flujo maloliente de 4 meses. Al tacto rectovaginal se palpa una tumoración cervical exofítica de 4.5 cm con infiltración del parametrio izquierdo sin llegar a la pared pélvica. La biopsia confirma carcinoma epidermoide invasor (estadio FIGO IIB). ¿Cuál es el tratamiento estándar de elección?",
+    "alternativas": [
+      "A) Conización con asa LEEP y seguimiento colposcópico",
+      "B) Quimiorradioterapia concomitante basada en cisplatino más braquiterapia",
+      "C) Histerectomía radical tipo Wertheim-Meigs seguida de observación",
+      "D) Quimioterapia neoadyuvante exclusiva con paclitaxel sin radioterapia"
+    ],
+    "respuesta": "B",
+    "explicacion": "En el cáncer de cuello uterino localmente avanzado (estadio FIGO IIB por compromiso parametrial), la cirugía radical deja de ser estándar. El tratamiento curativo de elección es la quimiorradioterapia concurrente con cisplatino más braquiterapia."
+  },
+  {
+    "id": 87,
+    "tema": "Onco - Cáncer de Próstata",
+    "pregunta": "Varón de 68 años asintomático con tacto rectal que evidencia un nódulo indurado en el lóbulo prostático derecho y PSA total de 14.5 ng/mL. La biopsia transrectal reporta adenocarcinoma acinar de próstata con puntuación de Gleason 4+4 (Grupo de grado ISUP 4). La gammagrafía ósea muestra múltiples lesiones osteoblásticas en columna lumbar y pelvis. ¿Cuál es el pilar del tratamiento sistémico inicial?",
+    "alternativas": [
+      "A) Prostatectomía radical laparoscópica con linfadenectomía pélvica extendida",
+      "B) Vigilancia activa con PSA semestral",
+      "C) Radioterapia externa exclusiva sobre la glándula prostática",
+      "D) Terapia de deprivación androgénica combinada con un agente dirigido al receptor de andrógenos o docetaxel"
+    ],
+    "respuesta": "D",
+    "explicacion": "El cáncer de próstata metastásico hormonosensible se trata con terapia de deprivación androgénica (castración médica o quirúrgica) intensificada con inhibidores de la vía androgénica (abiraterona o enzalutamida) o con quimioterapia con docetaxel."
+  },
+  {
+    "id": 88,
+    "tema": "Onco - Cáncer de Pulmón",
+    "pregunta": "Varón de 63 años, fumador de 45 paquetes-año, consulta por tos persistente, pérdida de peso y debilidad muscular proximal que mejora tras realizar contracciones repetidas. La radiografía muestra una masa hiliar derecha y el laboratorio revela sodio sérico de 122 mEq/L con osmolaridad urinaria elevada. ¿Cuál es el subtipo histológico más probable?",
+    "alternativas": [
+      "A) Carcinoma de células pequeñas (microcítico)",
+      "B) Adenocarcinoma lepídico periférico",
+      "C) Carcinoma epidermoide cavitado",
+      "D) Tumor carcinoide típico endobronquial"
+    ],
+    "respuesta": "A",
+    "explicacion": "El carcinoma pulmonar de células pequeñas es típicamente central, muy asociado al tabaquismo y la principal causa de síndromes paraneoplásicos como el SIADH (hiponatremia) y el síndrome miasténico de Lambert-Eaton (debilidad que mejora con la contracción repetida)."
+  },
+  {
+    "id": 89,
+    "tema": "Onco - Cáncer Gástrico",
+    "pregunta": "Varón de 58 años presenta saciedad precoz, epigastralgia y baja ponderal de 8 kg en 3 meses. La endoscopía digestiva alta muestra una lesión ulcerada de bordes irregulares en antro gástrico (Borrmann III) y la biopsia confirma adenocarcinoma de tipo intestinal. En el examen físico se palpa una adenopatía supraclavicular izquierda dura e indolora (ganglio de Virchow). ¿Qué implica este hallazgo para la estadificación y el manejo?",
+    "alternativas": [
+      "A) Enfermedad localmente avanzada resecable mediante gastrectomía subtotal con linfadenectomía D2",
+      "B) Cáncer gástrico temprano candidato a disección submucosa endoscópica",
+      "C) Enfermedad metastásica a distancia (estadio IV), cuyo manejo principal es la terapia sistémica paliativa",
+      "D) Afectación ganglionar regional N1 que requiere quimiorradioterapia adyuvante curativa tras cirugía"
+    ],
+    "respuesta": "C",
+    "explicacion": "El ganglio de Virchow (supraclavicular izquierdo) representa metástasis ganglionar a distancia (M1, estadio IV). Esto descarta la cirugía con intención curativa y orienta al tratamiento sistémico paliativo."
+  },
+  {
+    "id": 90,
+    "tema": "Onco - Cáncer Colorrectal",
+    "pregunta": "Varón de 67 años consulta por astenia progresiva y palidez de 5 meses, sin alteración evidente del hábito intestinal ni rectorragia franca. Hemograma: Hb 8.6 g/dL, VCM 71 fL, ferritina 9 ng/mL. La sangre oculta en heces es positiva. ¿Cuál es la localización más probable de la neoplasia colónica y el estudio diagnóstico confirmatorio de elección?",
+    "alternativas": [
+      "A) Colon sigmoides; tomografía abdominal con doble contraste",
+      "B) Colon derecho (ciego o ascendente); colonoscopía total con toma de biopsia",
+      "C) Recto inferior; resonancia magnética pélvica sin biopsia",
+      "D) Colon descendente; dosaje seriado de antígeno carcinoembrionario (CEA)"
+    ],
+    "respuesta": "B",
+    "explicacion": "Las neoplasias de colon derecho suelen presentarse de forma insidiosa, con anemia ferropénica por sangrado crónico oculto, porque esa parte del colon tiene mayor calibre y las heces son líquidas. El diagnóstico definitivo se hace con colonoscopía total y biopsia."
+  },
+  {
+    "id": 91,
+    "tema": "Hematología - Anemias Ferropénica y Megaloblástica",
+    "pregunta": "Mujer de 61 años con antecedente de gastritis crónica atrófica consulta por fatiga, glositis atrófica y parestesias en guante y calcetín con alteración de la sensibilidad vibratoria. Hemograma: Hb 8.2 g/dL, VCM 116 fL, leucocitos 3,200/mm³, plaquetas 105,000/mm³, neutrófilos hipersegmentados y LDH elevada. ¿Qué hallazgo bioquímico permite diferenciar con mayor especificidad un déficit de vitamina B12 de un déficit de ácido fólico?",
+    "alternativas": [
+      "A) Elevación del ácido metilmalónico sérico junto con elevación de la homocisteína",
+      "B) Elevación aislada de la homocisteína con ácido metilmalónico normal",
+      "C) Disminución de la haptoglobina con test de Coombs directo positivo",
+      "D) Aumento de la capacidad total de fijación del hierro (TIBC) con saturación de transferrina baja"
+    ],
+    "respuesta": "A",
+    "explicacion": "En la deficiencia de vitamina B12 se elevan tanto el ácido metilmalónico como la homocisteína, y además hay clínica neurológica por degeneración combinada subaguda. En el déficit de folato solo se eleva la homocisteína."
+  },
+  {
+    "id": 92,
+    "tema": "Hematología - Anemia Hemolítica",
+    "pregunta": "Mujer de 34 años con lupus eritematoso sistémico acude por ictericia, coluria y disnea progresiva. Laboratorio: Hb 6.9 g/dL, reticulocitos corregidos 8.5%, bilirrubina total 4.2 mg/dL (indirecta 3.7 mg/dL), LDH 920 U/L, haptoglobina indetectable y esferocitos en el frotis de sangre periférica. Prueba de antiglobulina directa (Coombs directo) positiva para IgG. ¿Cuál es el diagnóstico y el tratamiento de primera línea?",
+    "alternativas": [
+      "A) Microangiopatía trombótica; recambio plasmático urgente",
+      "B) Hemoglobinuria paroxística nocturna; eculizumab",
+      "C) Anemia hemolítica por crioaglutininas; esplenectomía inmediata",
+      "D) Anemia hemolítica autoinmune por anticuerpos calientes; corticoides sistémicos (prednisona)"
+    ],
+    "respuesta": "D",
+    "explicacion": "La hemólisis inmune con Coombs directo positivo para IgG, esferocitos y antecedente de LES corresponde a una anemia hemolítica autoinmune por anticuerpos calientes. El tratamiento inicial de elección son los corticoides sistémicos."
+  },
+  {
+    "id": 93,
+    "tema": "Hematología - Linfomas",
+    "pregunta": "Varón de 26 años consulta por adenopatías cervicales anteriores indoloras de consistencia elástica que crecen en los últimos 4 meses, asociadas a fiebre vespertina de 38.4 °C, sudoración nocturna profusa y pérdida del 12% de su peso corporal. La radiografía de tórax muestra ensanchamiento mediastínico. La biopsia ganglionar evidencia células binucleadas grandes con nucléolos prominentes en ojos de búho, positivas para CD15 y CD30. ¿Cuál es el diagnóstico más probable?",
+    "alternativas": [
+      "A) Linfoma difuso de células B grandes",
+      "B) Linfoma de Hodgkin clásico (subtipo esclerosis nodular)",
+      "C) Linfoma de Burkitt asociado a translocación t(8;14)",
+      "D) Linfoma folicular con sobreexpresión de BCL-2"
+    ],
+    "respuesta": "B",
+    "explicacion": "Las células de Reed-Sternberg (CD15+ y CD30+) en un adulto joven con masa mediastínica y síntomas B definen el linfoma de Hodgkin clásico. La esclerosis nodular es su subtipo más frecuente."
+  },
+  {
+    "id": 94,
+    "tema": "Hematología - Leucemias",
+    "pregunta": "Varón de 38 años llega a emergencia por gingivorragia profusa, equimosis extensas y epistaxis. Hemograma: Hb 7.8 g/dL, leucocitos 19,500/mm³, plaquetas 22,000/mm³. Perfil de coagulación: TP y TTPa prolongados, fibrinógeno 85 mg/dL y dímero D muy elevado. El frotis muestra promielocitos anormales con múltiples bastones de Auer en empalizada. ¿Cuál es el diagnóstico y la medida terapéutica urgente que reduce la mortalidad temprana?",
+    "alternativas": [
+      "A) Leucemia mieloide crónica en fase acelerada; iniciar imatinib",
+      "B) Leucemia linfoblástica aguda; iniciar profilaxis del sistema nervioso central con metotrexato",
+      "C) Leucemia promielocítica aguda (LMA M3) con coagulación intravascular diseminada; iniciar ácido transretinoico (ATRA) de inmediato",
+      "D) Leucemia linfocítica crónica con transformación de Richter; iniciar rituximab"
+    ],
+    "respuesta": "C",
+    "explicacion": "La leucemia promielocítica aguda se asocia a t(15;17), múltiples bastones de Auer y CID grave con alto riesgo de hemorragia fatal. El ATRA debe iniciarse ante la mera sospecha morfológica, sin esperar la confirmación citogenética."
+  },
+  {
+    "id": 95,
+    "tema": "Emergencias - Shock",
+    "pregunta": "Varón de 72 años ingresa a UCI con neumonía grave adquirida en la comunidad. Presenta PA 78/46 mmHg (PAM 56 mmHg), FC 124 lpm, extremidades calientes con llenado capilar de 2 segundos y lactato sérico de 4.6 mmol/L que persiste elevado tras la administración de 30 mL/kg de cristaloides balanceados. ¿Qué perfil hemodinámico caracteriza a este cuadro y cuál es el vasopresor de primera línea?",
+    "alternativas": [
+      "A) Shock cardiogénico (gasto cardiaco bajo, resistencia vascular sistémica alta); dobutamina",
+      "B) Shock obstructivo (presión venosa central alta, gasto cardiaco bajo); adrenalina",
+      "C) Shock hipovolémico (precarga baja, resistencia vascular sistémica alta); dopamina",
+      "D) Shock distributivo séptico (resistencia vascular sistémica disminuida, gasto cardiaco normal o alto); noradrenalina"
+    ],
+    "respuesta": "D",
+    "explicacion": "El shock séptico es distributivo, con vasodilatación periférica (RVS baja). Se define por la necesidad de vasopresores para mantener una PAM ≥ 65 mmHg y un lactato > 2 mmol/L pese a la reanimación con fluidos. La noradrenalina es el vasopresor de primera línea."
+  },
+  {
+    "id": 96,
+    "tema": "Emergencias - Disturbios Ácido-Base",
+    "pregunta": "Varón de 24 años con diabetes mellitus tipo 1 llega a emergencia por dolor abdominal, vómitos y respiración de Kussmaul. Gasometría arterial y electrolitos: pH 7.18, PaCO2 20 mmHg, HCO3 8 mEq/L, Na 136 mEq/L, Cl 100 mEq/L, albúmina 4.0 g/dL. ¿Cuál es la interpretación ácido-base correcta según el cálculo del anión gap y la fórmula de Winter?",
+    "alternativas": [
+      "A) Acidosis metabólica con anión gap elevado (28 mEq/L) adecuadamente compensada",
+      "B) Acidosis metabólica hiperclorémica con anión gap normal y alcalosis respiratoria sobreagregada",
+      "C) Acidosis metabólica con anión gap elevado asociada a acidosis respiratoria concomitante",
+      "D) Acidosis respiratoria aguda parcialmente compensada por retención renal de bicarbonato"
+    ],
+    "respuesta": "A",
+    "explicacion": "Anión gap = 136 − (100 + 8) = 28 mEq/L (elevado). Según la fórmula de Winter, la PaCO2 esperada es (1.5 × 8) + 8 ± 2 = 20 ± 2 mmHg. Como la PaCO2 medida es 20 mmHg, la compensación respiratoria es adecuada y no hay trastorno mixto."
+  },
+  {
+    "id": 97,
+    "tema": "Emergencias - Estatus Epiléptico",
+    "pregunta": "Varón de 40 años es traído a emergencia presentando crisis tónico-clónicas generalizadas continuas desde hace 10 minutos sin recuperación de la conciencia. Se asegura la vía aérea, se administra oxígeno y la glucemia capilar es de 112 mg/dL. Ya recibió dos dosis adecuadas de diazepam endovenoso (10 mg cada una) sin cese de la actividad convulsiva. ¿Cuál es el siguiente fármaco anticonvulsivante de segunda línea más apropiado?",
+    "alternativas": [
+      "A) Repetir bolos de midazolam hasta alcanzar 40 mg antes de cambiar de familia farmacológica",
+      "B) Infusión continua de propofol con intubación inmediata sin probar anticonvulsivantes de segunda línea",
+      "C) Carga endovenosa de levetiracetam, fosfenitoína/fenitoína o ácido valproico",
+      "D) Fenobarbital vía oral por sonda nasogástrica"
+    ],
+    "respuesta": "C",
+    "explicacion": "En el estatus epiléptico establecido que no responde a las benzodiacepinas de primera línea, la segunda línea es una dosis de carga endovenosa de levetiracetam, fosfenitoína/fenitoína o ácido valproico."
+  },
+  {
+    "id": 98,
+    "tema": "Emergencias - Intoxicaciones Agudas",
+    "pregunta": "Agricultor de 33 años es llevado a emergencia tras fumigar cultivos sin protección. Presenta diaforesis profusa, sialorrea, broncorrea abundante con sibilancias, miosis puntiforme, bradicardia (44 lpm) y fasciculaciones musculares. ¿Cuál es el síndrome toxicológico y el antídoto inicial prioritario para revertir la insuficiencia respiratoria por secreciones?",
+    "alternativas": [
+      "A) Síndrome anticolinérgico; fisostigmina endovenosa",
+      "B) Síndrome colinérgico por organofosforados; atropina endovenosa en dosis crecientes hasta lograr atropinización",
+      "C) Síndrome opioide; naloxona endovenosa en bolos repetidos",
+      "D) Síndrome simpaticomimético; flumazenilo endovenoso"
+    ],
+    "respuesta": "B",
+    "explicacion": "La intoxicación por organofosforados produce un síndrome colinérgico muscarínico (broncorrea, miosis, bradicardia, sialorrea) y nicotínico (fasciculaciones). La prioridad vital es la atropina endovenosa hasta secar las secreciones bronquiales, complementada luego con pralidoxima."
+  },
+  {
     "id": 59,
     "tema": "Fibromialgia - Tratamiento",
     "pregunta": "Mujer de 35 años consulta por dolor generalizado de más de 6 meses de evolución, fatiga constante y sueño no reparador. Al examen no presenta signos de sinovitis, pero tiene dolor a la palpación en múltiples puntos sensibles. Los laboratorios (VSG, PCR, TSH, perfil reumatológico) son estrictamente normales. ¿Qué tratamiento farmacológico está formalmente recomendado y cuenta con mayor nivel de evidencia para el control del dolor y el sueño en esta paciente?",

@@ -47,18 +47,19 @@ El servidor corre en **UTC**, pero `index.js` fija `process.env.TZ = 'America/Li
 - **Orden:** se envía la primera pregunta de `preguntas.json` que aún no se haya enviado. Para que unas preguntas salgan primero, ponlas al inicio del archivo.
 - **Rotación:** cuando se envían todas las preguntas del banco, el ciclo vuelve a empezar.
 
-### Banco de preguntas (`preguntas.json`), 78 preguntas
+### Banco de preguntas (`preguntas.json`), 98 preguntas
 
 - **1–28:** cardiología, gastroenterología y neurología.
 - **29–48:** infecciosas (MRSA, tifoidea, dengue, malaria, VIH, ofidismo), respiratorio (insuficiencia respiratoria, NAC, TBC, EPOC, asma, derrame pleural), cardiovascular (FA, insuficiencia cardiaca, crisis hipertensiva, IAMCEST) y endocrino (DM2, Graves, Cushing, Addison).
 - **49–58:** endocrinología (nefropatía diabética, nódulo tiroideo, hiperparatiroidismo, Addison, Sheehan, feocromocitoma) y reumatología (gota, artritis reumatoide, esclerosis sistémica, Wegener).
-- **59–78** (al inicio del archivo, para que salgan primero): fibromialgia, sarcoidosis, hiperkalemia, LES, arteritis de células gigantes, gota, pseudogota, dermatomiositis, esclerosis sistémica, Wegener, SIADH, NTA, ERC (anemia y metabolismo óseo) y tamizaje oncológico (cuello uterino, colorrectal, próstata, mama, gástrico).
+- **79–98** (al inicio del archivo, para que salgan primero): renal (síndrome nefrítico y nefrótico, glomerulopatías, ERC, ITU, litiasis), oncología (tamizaje; mama, cuello uterino, próstata, pulmón, gástrico, colorrectal), hematología (anemias, linfomas, leucemias) y emergencias (shock, ácido-base, estatus epiléptico, organofosforados).
+- **59–78:** fibromialgia, sarcoidosis, hiperkalemia, LES, arteritis de células gigantes, gota, pseudogota, dermatomiositis, esclerosis sistémica, Wegener, SIADH, NTA, ERC (anemia y metabolismo óseo) y tamizaje oncológico (cuello uterino, colorrectal, próstata, mama, gástrico).
 
 Formato de cada pregunta:
 
 ```json
 {
-  "id": 79,
+  "id": 99,
   "tema": "...",
   "pregunta": "...",
   "alternativas": ["A) ...", "B) ...", "C) ...", "D) ..."],
