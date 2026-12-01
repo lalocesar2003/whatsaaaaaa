@@ -67,6 +67,12 @@ const client = new Client({
   puppeteer: puppeteerOptions
 });
 
+// Buscador de promos de restaurantes: responde a "promos ..." de César (ver /home/cesar/promos)
+const promos = require('./promos').registrar(client, {
+  numeros: config.responder.cesarNumber,
+  carpeta: '/home/cesar/promos',
+});
+
 console.log('================================================================');
 console.log(' 🚀 BOT DE PROSPECCIÓN WHATSAPP 24/7 (SESIÓN PERMANENTE)');
 console.log('================================================================\n');
@@ -134,6 +140,7 @@ client.on('message_create', async (msg) => {
 
 client.on('message', async (msg) => {
   if (!clientReady) return;
+  if (await promos.esPromos(msg)) return; // lo atiende promos.js, no el auto-responder
   handleIncomingMessage(client, msg);
 });
 
