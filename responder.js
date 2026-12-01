@@ -278,13 +278,16 @@ async function generarTurno(lead, entrante, ahora = new Date()) {
   }
   if (r.reunion.agendada && validacion) r.reunion.inicio = validacion.inicio;
 
-  // Un cierre con respuesta afirmativa es casi seguro un error de ChatGPT: derivar a César
-  if (r.rechazado && AFFIRMATIVE_RE.test(entrante) && !NEGATIVE_RE.test(entrante)) {
+  // Un cierre con respuesta afirmativa o con otro número es casi seguro un error de ChatGPT: derivar a César
+  const otroNumero = /(\d[\s-]?){9,}/.test(entrante);
+  if (r.rechazado && (otroNumero || (AFFIRMATIVE_RE.test(entrante) && !NEGATIVE_RE.test(entrante)))) {
     console.log(`⚠️ [Responder] Rechazo dudoso con +${lead.telefono} ("${entrante}"). Se deriva a César.`);
     r = normalizarRespuesta({
       mensaje: 'Perfecto, te escribo personalmente en un rato para coordinar 👍',
       derivar: true,
-      motivo: 'El bot iba a cerrar, pero el prospecto respondió afirmativamente.'
+      motivo: otroNumero
+        ? `Dio otro número de contacto: "${entrante}"`
+        : 'El bot iba a cerrar, pero el prospecto respondió afirmativamente.'
     });
   }
 
