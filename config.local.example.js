@@ -11,5 +11,8 @@ module.exports = {
   datosPersonales: {
     nombreCompleto: 'Nombre Apellido Apellido',
     dni: 'XXXXXXXX'
-  }
+  },
+
+  // Oficina para reuniones presenciales (el bot la ofrece si el cliente no quiere en su local)
+  oficina: 'Urbanización Ejemplo'
 };

@@ -1,17 +1,24 @@
-const { OpenAI } = require('openai');
-const fs = require('fs');
-const path = require('path');
+const { OpenAI, toFile } = require('openai');
 const config = require('./config');
-const { loadNumbers, loadHistory, sleep, getRandomInt, formatTime } = require('./utils');
+const leads = require('./leads');
+const comandos = require('./comandos');
+const { buildSystemPrompt } = require('./prompt');
+const { sleep, getRandomInt, formatTime, formatDay, formatHour, getLocalDateString } = require('./utils');
+
+const { ESTADOS } = leads;
 
 let openai = null;
 let responderActive = false;
+
+// Se llama cuando César escribe /seguir (index.js programa la siguiente ronda)
+let alReanudar = () => {};
 
 /**
  * Inicializa el cliente de OpenAI.
  * Retorna true si se activó correctamente, false si falta la API key.
  */
-function initResponder() {
+function initResponder(opciones = {}) {
+  if (opciones.alReanudar) alReanudar = opciones.alReanudar;
   const apiKey = config.responder.apiKey;
   if (!apiKey || apiKey === '') {
     console.log('⚠️ [Responder] OPENAI_API_KEY no configurada. Auto-responder DESACTIVADO.');
@@ -22,79 +29,6 @@ function initResponder() {
   responderActive = true;
   console.log('🤖 [Responder] Auto-responder activado con ChatGPT (modelo: ' + config.responder.model + ').');
   return true;
-}
-
-/**
- * Verifica si un número está en la lista de prospectos.
- */
-function isProspectNumber(number) {
-  const prospects = loadNumbers(config.numbersFile, config.defaultCountryCode);
-  return prospects.includes(number);
-}
-
-/**
- * Obtiene la ruta del archivo de conversación para un número.
- */
-function getConversationPath(number) {
-  const dir = config.responder.conversationsDir;
-  if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-  return path.join(dir, `${number}.json`);
-}
-
-/**
- * Carga el historial de conversación con un prospecto.
- */
-function loadConversation(number) {
-  const filePath = getConversationPath(number);
-  if (!fs.existsSync(filePath)) {
-    return { messages: [], replyCount: 0, closed: false };
-  }
-  try {
-    return JSON.parse(fs.readFileSync(filePath, 'utf-8'));
-  } catch (e) {
-    return { messages: [], replyCount: 0, closed: false };
-  }
-}
-
-/**
- * Guarda el historial de conversación con un prospecto.
- */
-function saveConversation(number, data) {
-  const filePath = getConversationPath(number);
-  fs.writeFileSync(filePath, JSON.stringify(data, null, 2), 'utf-8');
-}
-
-/**
- * Genera una respuesta usando ChatGPT basada en el historial de conversación.
- */
-async function generateResponse(incomingMsg, conversation) {
-  // Construir el historial para ChatGPT (últimos 10 mensajes para contexto)
-  const chatMessages = [
-    { role: 'system', content: config.responder.systemPrompt },
-    ...conversation.messages.slice(-10),
-    { role: 'user', content: incomingMsg }
-  ];
-
-  const response = await openai.chat.completions.create({
-    model: config.responder.model,
-    messages: chatMessages,
-    temperature: 0.4,
-    max_tokens: 300,
-    response_format: { type: 'json_object' }
-  });
-
-  const content = response.choices[0].message.content;
-
-  try {
-    return JSON.parse(content);
-  } catch (e) {
-    // Si ChatGPT no devuelve JSON válido, usar el texto directo
-    return {
-      mensaje: content,
-      citaAgendada: false,
-      resumen: ''
-    };
-  }
 }
 
 // Mapa LID -> teléfono (respaldo cuando WhatsApp no expone el número)
@@ -173,39 +107,6 @@ async function resolveNumber(client, id) {
 }
 
 /**
- * Construye el contexto para ChatGPT a partir del chat real de WhatsApp
- * (incluye el mensaje de prospección y lo que César haya escrito a mano).
- */
-async function buildChatContext(client, chatId, fallbackMessages) {
-  try {
-    const chat = await client.getChatById(chatId);
-    const msgs = await chat.fetchMessages({ limit: 20 });
-    const context = msgs
-      .filter(m => m.body && m.body.trim() !== '' && (m.type === 'chat' || m.type === 'image'))
-      .map(m => ({ role: m.fromMe ? 'assistant' : 'user', content: m.body }));
-    if (context.length > 0) return context;
-  } catch (e) {
-    console.log(`⚠️ [Responder] No se pudo leer el chat ${chatId}: ${e.message}`);
-  }
-  return fallbackMessages.slice(-12);
-}
-
-/**
- * Mensaje de prospección enviado a un número (completo si está guardado).
- */
-function getProspectingMessage(number) {
-  const history = loadHistory(config.historyFile);
-  const entry = history.sent.find(h => h.number === number && h.status === 'ENVIADO');
-  if (!entry) return null;
-  return entry.message ||
-    'Hola, soy César, estudiante de Ingeniería de Sistemas. Vi su negocio en Google Maps con buenas reseñas pero sin página web. ' +
-    'Como parte de mi proyecto universitario les ofrezco diseñar su web completa gratis. ¿Les gustaría ser el negocio elegido?';
-}
-
-// Palabras que indican que el prospecto NO está rechazando
-const AFFIRMATIVE_RE = /(^|[^a-záéíóúñ])(s[ií]+|claro|ok+|okey|dale|listo|perfecto|me interesa|cuenta conmigo|me escribes|escr[ií]beme|de acuerdo|genial)([^a-záéíóúñ]|$)/i;
-
-/**
  * Envía un aviso a César por WhatsApp.
  */
 async function notifyCesar(client, text) {
@@ -215,6 +116,252 @@ async function notifyCesar(client, text) {
   } catch (e) {
     console.error('❌ [Responder] No se pudo avisar a César:', e.message);
   }
+}
+
+function describirLead(lead) {
+  return `${lead.nombre || 'Negocio sin nombre'} (+${lead.telefono})`;
+}
+
+// ---------------- Clasificación del negocio ----------------
+
+/**
+ * LOCAL o CORPORATIVO con ChatGPT, para negocios cuyo rubro no se reconoce por palabras clave.
+ */
+async function clasificarSegmento(lead) {
+  if (!openai || (!lead.nombre && !lead.categoria)) return 'LOCAL';
+  try {
+    const res = await openai.chat.completions.create({
+      model: config.responder.model,
+      temperature: 0,
+      max_tokens: 20,
+      response_format: { type: 'json_object' },
+      messages: [
+        {
+          role: 'system',
+          content: 'Clasifica un negocio de Perú. Responde solo JSON: {"segmento": "LOCAL" | "CORPORATIVO"}. ' +
+            'LOCAL: negocios que atienden al público (spas, salones, tiendas, restaurantes, consultorios, gimnasios). ' +
+            'CORPORATIVO: estudios de abogados, ingeniería, consultoras, contadores, constructoras y empresas que venden a otras empresas.'
+        },
+        { role: 'user', content: `Nombre: ${lead.nombre || '-'}\nRubro: ${lead.categoria || '-'}` }
+      ]
+    });
+    const segmento = JSON.parse(res.choices[0].message.content).segmento;
+    return segmento === 'CORPORATIVO' ? 'CORPORATIVO' : 'LOCAL';
+  } catch (e) {
+    console.log(`⚠️ [Responder] No se pudo clasificar +${lead.telefono}: ${e.message}. Se usa LOCAL.`);
+    return 'LOCAL';
+  }
+}
+
+// ---------------- Reuniones ----------------
+
+/**
+ * Revisa que la reunión propuesta por ChatGPT se pueda agendar.
+ * Devuelve { inicio } si es válida o { problema } con el motivo.
+ */
+function validarReunion(reunion, ahora, ocupadas, puedeAgendar) {
+  const p = config.prospeccion;
+  const h = p.horarioReuniones;
+  if (!puedeAgendar) return { problema: 'tienes la agenda llena con proyectos en curso: no puedes agendar ninguna reunión' };
+
+  const f = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(reunion.fecha || '').trim());
+  const t = /^(\d{1,2}):(\d{2})$/.exec(String(reunion.hora || '').trim());
+  if (!f || !t) return { problema: 'falta el día o la hora exacta; pregúntalos antes de confirmar' };
+
+  const inicio = new Date(Number(f[1]), Number(f[2]) - 1, Number(f[3]), Number(t[1]), Number(t[2]));
+  if (isNaN(inicio.getTime())) return { problema: 'la fecha o la hora no es válida' };
+  if (getLocalDateString(inicio) <= getLocalDateString(ahora)) {
+    return { problema: 'no se puede agendar para hoy ni para un día que ya pasó; propón mañana u otro día' };
+  }
+
+  const minutos = inicio.getHours() * 60 + inicio.getMinutes();
+  if (minutos < h.desdeHora * 60 || minutos > h.hastaHora * 60 - h.duracionMin) {
+    return { problema: `las ${formatHour(inicio)} está fuera de tu horario (de ${h.desdeHora}:00 a. m. a ${h.hastaHora - 12}:00 p. m.)` };
+  }
+  if (inicio - ahora > p.maxDiasAdelante * 24 * 60 * 60 * 1000) {
+    return { problema: `está a más de ${p.maxDiasAdelante} días; propón una fecha más cercana` };
+  }
+  if (!String(reunion.lugar || '').trim()) {
+    return { problema: 'falta el lugar (su local o tu oficina); pregúntalo antes de confirmar' };
+  }
+
+  const margenMs = p.margenEntreReunionesMin * 60000;
+  const choque = ocupadas.find(o => Math.abs(o - inicio) < margenMs);
+  if (choque) {
+    return {
+      problema: `ya tienes otra reunión el ${formatDay(choque)} a las ${formatHour(choque)}; ` +
+        `propón un horario con al menos ${p.margenEntreReunionesMin} minutos de diferencia`
+    };
+  }
+  return { inicio };
+}
+
+// ---------------- ChatGPT ----------------
+
+// Palabras que indican que el prospecto NO está rechazando
+const AFFIRMATIVE_RE = /(^|[^a-záéíóúñ])(s[ií]+|claro|ok+|okey|dale|listo|perfecto|me interesa|cuenta conmigo|me escribes|escr[ií]beme|de acuerdo|genial)([^a-záéíóúñ]|$)/i;
+
+// Rechazos claros: "no me interesa" contiene "me interesa", pero es un no
+const NEGATIVE_RE = /(^|[^a-záéíóúñ])no,?\s+((me|nos|le|les)\s+)?(interesa|interesan|escrib|moleste|necesit|gracias|quiero|estamos interesad)/i;
+
+function normalizarRespuesta(r) {
+  const reunion = r && typeof r.reunion === 'object' && r.reunion ? r.reunion : {};
+  return {
+    mensaje: String((r && r.mensaje) || '').trim(),
+    reunion: {
+      agendada: reunion.agendada === true,
+      fecha: reunion.fecha || '',
+      hora: reunion.hora || '',
+      lugar: reunion.lugar || ''
+    },
+    rechazado: !!(r && r.rechazado === true),
+    derivar: !!(r && r.derivar === true),
+    motivo: String((r && r.motivo) || '').trim()
+  };
+}
+
+async function pedirJSON(mensajes) {
+  const res = await openai.chat.completions.create({
+    model: config.responder.model,
+    messages: mensajes,
+    temperature: 0.4,
+    max_tokens: 400,
+    response_format: { type: 'json_object' }
+  });
+  try {
+    return normalizarRespuesta(JSON.parse(res.choices[0].message.content));
+  } catch (e) {
+    return normalizarRespuesta({ derivar: true, motivo: 'ChatGPT no devolvió una respuesta válida' });
+  }
+}
+
+/**
+ * Genera la respuesta del bot para el último mensaje del prospecto
+ * (ya guardado en el historial) y valida la reunión si la hay.
+ */
+async function generarTurno(lead, entrante, ahora = new Date()) {
+  const ocupadas = leads.proximasReuniones(ahora).map(r => r.inicio);
+  const puedeAgendar = leads.puedeAgendar();
+  const system = buildSystemPrompt({ lead, ahora, ocupadas, puedeAgendar });
+  const historial = leads.historial(lead.telefono, 20).map(m => ({
+    role: m.rol === 'prospecto' ? 'user' : 'assistant',
+    content: m.texto
+  }));
+
+  let mensajes = [{ role: 'system', content: system }, ...historial];
+  let r = await pedirJSON(mensajes);
+  let validacion = r.reunion.agendada ? validarReunion(r.reunion, ahora, ocupadas, puedeAgendar) : null;
+
+  // Horario inválido (hoy, ocupado, fuera de horario...): se pide otra respuesta una vez
+  if (validacion && validacion.problema) {
+    console.log(`⚠️ [Responder] Reunión no válida con +${lead.telefono}: ${validacion.problema}. Se pide otra respuesta.`);
+    mensajes = [
+      ...mensajes,
+      { role: 'assistant', content: JSON.stringify(r) },
+      {
+        role: 'system',
+        content: `AVISO INTERNO: no confirmes esa reunión. Motivo: ${validacion.problema}. ` +
+          'Vuelve a responder al cliente sin mencionar este aviso, con "reunion.agendada": false, ' +
+          'proponiendo otro horario válido o preguntando lo que falta.'
+      }
+    ];
+    r = await pedirJSON(mensajes);
+    validacion = r.reunion.agendada ? validarReunion(r.reunion, ahora, ocupadas, puedeAgendar) : null;
+    if (validacion && validacion.problema) {
+      r = normalizarRespuesta({
+        mensaje: 'Déjame revisar bien mi agenda y te confirmo el horario en un rato 👍',
+        derivar: true,
+        motivo: `Quiere reunirse, pero el horario no cuadró: ${validacion.problema}`
+      });
+      validacion = null;
+    }
+  }
+  if (r.reunion.agendada && validacion) r.reunion.inicio = validacion.inicio;
+
+  // Un cierre con respuesta afirmativa es casi seguro un error de ChatGPT: derivar a César
+  if (r.rechazado && AFFIRMATIVE_RE.test(entrante) && !NEGATIVE_RE.test(entrante)) {
+    console.log(`⚠️ [Responder] Rechazo dudoso con +${lead.telefono} ("${entrante}"). Se deriva a César.`);
+    r = normalizarRespuesta({
+      mensaje: 'Perfecto, te escribo personalmente en un rato para coordinar 👍',
+      derivar: true,
+      motivo: 'El bot iba a cerrar, pero el prospecto respondió afirmativamente.'
+    });
+  }
+
+  if (!r.mensaje) {
+    r = normalizarRespuesta({
+      mensaje: 'Déjame revisarlo y te escribo en un rato 👍',
+      derivar: true,
+      motivo: r.motivo || 'ChatGPT devolvió un mensaje vacío'
+    });
+  }
+  return r;
+}
+
+// ---------------- Notas de voz y multimedia ----------------
+
+const TIPOS_IGNORADOS = [
+  'e2e_notification', 'notification_template', 'notification', 'gp2', 'protocol', 'revoked',
+  'ciphertext', 'call_log', 'broadcast_notification', 'sticker', 'reaction'
+];
+
+/**
+ * Texto con el que el bot entiende un mensaje (multimedia incluida).
+ * Devuelve { texto } o { audio: true } para notas de voz.
+ */
+function textoDelMensaje(msg) {
+  const caption = String(msg.body || '').trim();
+  const conTexto = caption ? `: "${caption}"` : ' sin texto';
+  switch (msg.type) {
+    case 'chat':
+      return { texto: caption };
+    case 'ptt':
+    case 'audio':
+      return { audio: true };
+    case 'image':
+      return { texto: `[Envió una foto${conTexto}]` };
+    case 'video':
+      return { texto: `[Envió un video${conTexto}]` };
+    case 'document':
+      return { texto: `[Envió un archivo${conTexto}]` };
+    case 'location': {
+      const desc = msg.location && msg.location.description;
+      return { texto: `[Envió una ubicación${desc ? `: ${desc}` : ''}]` };
+    }
+    case 'vcard':
+    case 'multi_vcard':
+      return { texto: `[Envió un contacto: ${caption.slice(0, 300)}]` };
+    default:
+      return { texto: caption };
+  }
+}
+
+async function transcribir(msg) {
+  const media = await msg.downloadMedia();
+  if (!media || !media.data) throw new Error('no se pudo descargar el audio');
+  const tipo = String(media.mimetype || 'audio/ogg').split(';')[0];
+  const extension = tipo.includes('mpeg') ? 'mp3' : tipo.includes('mp4') ? 'm4a' : 'ogg';
+  const archivo = await toFile(Buffer.from(media.data, 'base64'), `nota.${extension}`, { type: tipo });
+  const res = await openai.audio.transcriptions.create({
+    file: archivo,
+    model: config.responder.transcriptionModel,
+    language: 'es'
+  });
+  const texto = String(res.text || '').trim();
+  if (!texto) throw new Error('la transcripción salió vacía');
+  return texto;
+}
+
+// ---------------- Conversación ----------------
+
+async function derivar(client, lead, motivo, ultimoMensaje) {
+  leads.cambiarEstado(lead.telefono, ESTADOS.DERIVADO, motivo);
+  pendingByNumber.delete(lead.telefono);
+  console.log(`🙋 [Responder] ${describirLead(lead)} derivado a César: ${motivo}`);
+  await notifyCesar(client,
+    `🙋 *Prospecto para ti*\n\n🏪 ${describirLead(lead)}\n📝 ${motivo}` +
+    (ultimoMensaje ? `\n💬 Último mensaje: "${ultimoMensaje}"` : '') +
+    `\n\n_El bot ya no le responde. Para devolverle el chat: /reactivar ${lead.telefono}_`);
 }
 
 /**
@@ -234,106 +381,62 @@ async function processQueue(client, number) {
       // César pudo tomar la conversación durante la espera (vacía la cola)
       const entry = pendingByNumber.get(number);
       if (!entry) break;
-      const { chatId, texts } = entry;
       pendingByNumber.delete(number);
-      const incoming = texts.join('\n');
+      const incoming = entry.texts.join('\n');
 
-      const conversation = loadConversation(number);
-      if (conversation.closed) {
-        console.log(`🔒 [Responder] Conversación cerrada con +${number}. No se responde.`);
-        // César no está en el chat: reenviarle lo que escribió el prospecto
-        if (['no_interesado', 'derivado_cesar'].includes(conversation.closedReason)) {
-          await notifyCesar(client, `📩 *+${number} escribió:*\n\n"${incoming}"`);
-        }
+      const lead = leads.obtener(number);
+      if (!lead || lead.cesarEnChat) return;
+      if (!leads.ACTIVOS.includes(lead.estado)) {
+        await notifyCesar(client, `📩 *${describirLead(lead)} escribió:*\n\n"${incoming}"`);
         return;
       }
-      if (conversation.replyCount >= config.responder.maxRepliesPerContact) {
-        console.log(`⚠️ [Responder] Límite de ${config.responder.maxRepliesPerContact} respuestas alcanzado para +${number}.`);
+
+      leads.guardarMensaje(number, 'prospecto', incoming);
+      if (lead.respuestas >= config.responder.maxRepliesPerContact) {
+        await derivar(client, lead, `La conversación ya lleva ${lead.respuestas} respuestas del bot`, incoming);
         return;
       }
+      leads.cambiarEstado(number, ESTADOS.CONVERSANDO);
 
       // --- GENERAR RESPUESTA CON CHATGPT ---
-      // El chat real ya contiene los mensajes entrantes; se quitan del final para no duplicarlos
-      const context = await buildChatContext(client, chatId, conversation.messages);
-      while (context.length > 0 && context[context.length - 1].role === 'user') context.pop();
-      const prospectingMsg = getProspectingMessage(number);
-      if (prospectingMsg && !context.some(m => m.role === 'assistant' && m.content === prospectingMsg)) {
-        context.unshift({ role: 'assistant', content: prospectingMsg });
-      }
-      const result = await generateResponse(incoming, { messages: context });
-
-      if (!result.mensaje || result.mensaje.trim() === '') {
-        console.log('⚠️ [Responder] ChatGPT devolvió mensaje vacío. No se envía nada.');
-        continue;
-      }
-
-      // Un cierre con respuesta afirmativa es casi seguro un error de ChatGPT: derivar a César
-      if (result.conversacionCerrada && AFFIRMATIVE_RE.test(incoming)) {
-        console.log(`⚠️ [Responder] Cierre dudoso con +${number} ("${incoming}"). Se deriva a César.`);
-        result.conversacionCerrada = false;
-        result.derivarACesar = true;
-        result.motivoDerivacion = 'El bot iba a cerrar, pero el prospecto respondió afirmativamente.';
-        result.mensaje = 'Perfecto, le escribo personalmente en un rato para coordinar 👍';
-      }
+      const result = await generarTurno(lead, incoming);
 
       // Si César escribió a mano mientras se generaba la respuesta, no enviar
-      if (loadConversation(number).closed) {
+      if (leads.obtener(number).cesarEnChat) {
         console.log(`✋ [Responder] +${number} ya está en manos de César. Respuesta descartada.`);
         return;
       }
 
       // --- ENVIAR RESPUESTA ---
-      await sendAsBot(client, chatId, result.mensaje);
+      await sendAsBot(client, entry.chatId, result.mensaje);
+      leads.guardarMensaje(number, 'bot', result.mensaje);
+      leads.sumarRespuesta(number);
       console.log(`✅ [Responder] Respondido a +${number}: "${result.mensaje}"`);
 
-      // --- GUARDAR HISTORIAL ---
-      conversation.messages.push({ role: 'user', content: incoming });
-      conversation.messages.push({ role: 'assistant', content: result.mensaje });
-      conversation.replyCount++;
-
-      if (result.conversacionCerrada) {
-        conversation.closed = true;
-        conversation.closedReason = 'no_interesado';
-        console.log(`🔒 [Responder] Conversación con +${number} marcada como cerrada.`);
+      // --- CAMBIO DE ESTADO Y AVISOS A CÉSAR ---
+      if (result.reunion.agendada) {
+        const inicio = result.reunion.inicio;
+        const id = leads.agendarReunion(number, inicio, result.reunion.lugar);
+        leads.cambiarEstado(number, ESTADOS.AGENDADO, `Reunión #${id}`);
+        const yaPausado = leads.estaPausado();
+        if (!yaPausado) leads.pausar(`reunión con ${lead.nombre || '+' + number}`);
+        pendingByNumber.delete(number);
+        console.log(`📅 [Responder] Reunión #${id} agendada con +${number}: ${formatDay(inicio)} ${formatHour(inicio)} (${result.reunion.lugar})`);
         await notifyCesar(client,
-          `🚫 *Prospecto cerrado (no interesado)*\n\n📱 +${number}\n💬 Último mensaje: "${incoming}"\n\n` +
-          `_Si fue un error, escríbele tú: el bot ya no le responde._`);
-      }
-
-      // Pedido fuera del guion: César toma la conversación
-      if (result.derivarACesar && !result.citaAgendada && !conversation.closed) {
-        conversation.closed = true;
-        conversation.closedReason = 'derivado_cesar';
-        conversation.motivoDerivacion = result.motivoDerivacion || '';
-        console.log(`🙋 [Responder] +${number} derivado a César: ${conversation.motivoDerivacion}`);
-        await notifyCesar(client,
-          `🙋 *Prospecto para ti*\n\n📱 +${number}\n📝 ${conversation.motivoDerivacion}\n💬 Último mensaje: "${incoming}"\n\n` +
-          `_Le dije que le escribes en un rato. El bot ya no le responde._`);
-      }
-
-      // Con la cita agendada el bot termina su trabajo: César sigue a mano
-      const newCita = result.citaAgendada && !conversation.cita;
-      if (result.citaAgendada) {
-        conversation.closed = true;
-        conversation.closedReason = 'cita_agendada';
-        conversation.cita = conversation.cita || result.resumen;
-        console.log(`🔒 [Responder] Cita agendada con +${number}. El bot deja de responder a este contacto.`);
-      }
-
-      saveConversation(number, conversation);
-      if (conversation.closed) pendingByNumber.delete(number);
-
-      // --- NOTIFICAR A CÉSAR SI SE AGENDÓ UNA CITA (una sola vez) ---
-      if (newCita) {
-        const notifMsg =
-          `🔔 *¡CITA AGENDADA!*\n\n` +
-          `📱 Prospecto: +${number}\n` +
-          `📝 ${result.resumen}\n` +
-          `⏰ Notificado: ${formatTime(new Date())}\n\n` +
-          `💡 Revisa la conversación completa en los logs del servidor.`;
-
-        await notifyCesar(client, notifMsg);
-        console.log(`🔔 [Responder] ¡César notificado! Cita agendada con +${number}: ${result.resumen}`);
+          `📅 *¡Reunión agendada!*\n\n🏪 ${describirLead(lead)}\n` +
+          `🗓️ ${formatDay(inicio)} a las ${formatHour(inicio)}\n📍 ${result.reunion.lugar}\n\n` +
+          (yaPausado
+            ? '⏸️ La prospección ya estaba en pausa.'
+            : '⏸️ Pausé la prospección: no contactaré negocios nuevos hasta que me escribas /seguir. ' +
+              'Los que ya están conversando siguen recibiendo respuesta.') +
+          '\n\n_El bot ya no le responde a este negocio: sigue tú._');
+      } else if (result.rechazado) {
+        leads.cambiarEstado(number, ESTADOS.RECHAZADO, incoming.slice(0, 200));
+        pendingByNumber.delete(number);
+        console.log(`🚫 [Responder] +${number} rechazó la propuesta.`);
+        await notifyCesar(client, `🚫 *No interesado*\n\n🏪 ${describirLead(lead)}\n💬 "${incoming}"`);
+      } else if (result.derivar) {
+        await derivar(client, lead, result.motivo || 'Pidió algo que el bot no puede resolver', incoming);
       }
     }
   } catch (err) {
@@ -352,28 +455,17 @@ function enqueue(client, number, chatId, text) {
 }
 
 /**
- * Manejador principal de mensajes entrantes.
- * Filtra, analiza y responde solo a prospectos conocidos.
+ * Manejador principal de mensajes entrantes: comandos de César y prospectos.
  */
 async function handleIncomingMessage(client, msg) {
   // --- FILTROS DE SEGURIDAD ---
 
-  // No procesar si el responder no está activo
-  if (!responderActive || !openai) return;
-
-  // Ignorar mensajes de grupos, estados y difusiones
-  if (msg.from.endsWith('@g.us') || msg.from.endsWith('@broadcast')) return;
-
-  // Ignorar mensajes propios
+  // Ignorar mensajes propios, grupos, estados, difusiones y canales
   if (msg.fromMe) return;
+  if (/@(g\.us|broadcast|newsletter)$/.test(msg.from)) return;
 
-  // Ignorar notificaciones de sistema y mensajes sin texto
-  if (!msg.body || msg.body.trim() === '') {
-    if (!['e2e_notification', 'notification_template'].includes(msg.type)) {
-      console.log(`ℹ️ [Responder] Ignorado (sin texto, tipo ${msg.type}) de ${msg.from}`);
-    }
-    return;
-  }
+  // Ignorar notificaciones de sistema, stickers y reacciones
+  if (TIPOS_IGNORADOS.includes(msg.type)) return;
 
   // Extraer número limpio (soporta @c.us y @lid)
   const number = await resolveSenderNumber(client, msg);
@@ -382,18 +474,56 @@ async function handleIncomingMessage(client, msg) {
     return;
   }
 
-  // No responder al número del quiz ni a tu número personal
+  // El número del quiz no conversa con el bot
   if (number === config.quiz.targetNumber) return;
-  if (number === config.responder.cesarNumber) return;
 
-  // Solo responder a prospectos de numeros.txt
-  if (!isProspectNumber(number)) {
-    console.log(`ℹ️ [Responder] Ignorado: +${number} (${msg.from}) no está en numeros.txt`);
+  // Tu número personal: comandos (/estado, /pausar, /seguir...)
+  if (number === config.responder.cesarNumber) {
+    await comandos.manejar(msg.body, { avisar: text => notifyCesar(client, text), alReanudar });
     return;
   }
 
-  console.log(`\n💬 [Responder] (${formatTime(new Date())}) Mensaje de +${number}: "${msg.body}"`);
-  enqueue(client, number, msg.from, msg.body);
+  // Solo se conversa con los negocios de la base de prospección
+  const lead = leads.obtener(number);
+  if (!lead) {
+    console.log(`ℹ️ [Responder] Ignorado: +${number} (${msg.from}) no es un prospecto`);
+    return;
+  }
+  if (lead.cesarEnChat) return; // César conversa a mano con este negocio
+
+  const activo = leads.ACTIVOS.includes(lead.estado);
+  const avisarACesar = [ESTADOS.AGENDADO, ESTADOS.DERIVADO, ESTADOS.RECHAZADO].includes(lead.estado);
+  if (!activo && !avisarACesar) {
+    console.log(`ℹ️ [Responder] Ignorado: +${number} está en estado ${lead.estado}`);
+    return;
+  }
+
+  let { texto, audio } = textoDelMensaje(msg);
+  if (audio) {
+    if (!activo || !responderActive) {
+      texto = '[Mandó una nota de voz]';
+    } else {
+      try {
+        texto = `[Nota de voz] ${await transcribir(msg)}`;
+        console.log(`🎤 [Responder] Audio de +${number} transcrito: "${texto}"`);
+      } catch (e) {
+        console.log(`⚠️ [Responder] No se pudo transcribir el audio de +${number}: ${e.message}`);
+        await derivar(client, lead, 'Mandó una nota de voz que no pude transcribir: escúchala y respóndele tú');
+        return;
+      }
+    }
+  }
+  if (!texto) return;
+
+  // Conversación terminada (reunión, rechazo o derivación): César recibe lo que escriba
+  if (!activo) {
+    await notifyCesar(client, `📩 *${describirLead(lead)} escribió:*\n\n"${texto}"`);
+    return;
+  }
+  if (!responderActive) return;
+
+  console.log(`\n💬 [Responder] (${formatTime(new Date())}) Mensaje de +${number}: "${texto}"`);
+  enqueue(client, number, msg.from, texto);
 }
 
 /**
@@ -403,96 +533,27 @@ async function handleIncomingMessage(client, msg) {
 async function handleOutgoingMessage(client, msg) {
   if (!msg.fromMe) return;
   if (consumeBotMessage(msg.body)) return; // lo envió el bot
-  if (!msg.to || msg.to.endsWith('@g.us') || msg.to.endsWith('@broadcast')) return;
+  if (!msg.to || /@(g\.us|broadcast|newsletter)$/.test(msg.to)) return;
 
   const number = await resolveNumber(client, msg.to);
-  if (!number || !isProspectNumber(number)) return;
+  if (!number) return;
+  const lead = leads.obtener(number);
+  if (!lead || lead.cesarEnChat || lead.estado === ESTADOS.DESCARTADO) return;
 
-  // El mensaje inicial de prospección también sale de este número
-  if (sentByProspecting(number, msg.body)) return;
-
-  const conversation = loadConversation(number);
   pendingByNumber.delete(number);
-  if (conversation.closed) return;
-
-  conversation.closed = true;
-  conversation.closedReason = 'cesar_manual';
-  conversation.messages.push({ role: 'assistant', content: msg.body || '[multimedia]' });
-  saveConversation(number, conversation);
+  leads.marcarCesarEnChat(number);
+  leads.guardarMensaje(number, 'cesar', msg.body || '[multimedia]');
+  // Si aún no se le había escrito, que la ronda diaria no le mande el primer mensaje
+  if (lead.estado === ESTADOS.PENDIENTE) leads.cambiarEstado(number, ESTADOS.DERIVADO, 'César le escribió a mano');
   console.log(`✋ [Responder] César escribió a mano a +${number}. El bot deja de responder a este contacto.`);
 }
 
-function sentByProspecting(number, body) {
-  const history = loadHistory(config.historyFile);
-  return history.sent.some(h =>
-    h.number === number && h.messageSample && body &&
-    (h.message ? body === h.message : body.startsWith(h.messageSample.replace(/\.\.\.$/, '')))
-  );
-}
-
-/**
- * Al arrancar: busca prospectos que escribieron y no recibieron respuesta
- * (mensajes que llegaron con el bot apagado o que fueron descartados) y los responde.
- */
-async function processPendingReplies(client) {
-  if (!responderActive || !openai) return;
-
-  const maxAgeMs = (config.responder.catchUpDays || 3) * 24 * 60 * 60 * 1000;
-  const history = loadHistory(config.historyFile);
-  const contacted = [...new Set(
-    history.sent
-      .filter(h => h.status === 'ENVIADO' && Date.now() - new Date(h.date).getTime() < 30 * 24 * 60 * 60 * 1000)
-      .map(h => h.number)
-  )];
-
-  console.log(`🔎 [Responder] Revisando ${contacted.length} prospectos contactados por mensajes sin responder...`);
-
-  // Mapear LID -> teléfono de los prospectos contactados
-  const pairs = await lookupLidAndPhone(client, contacted.map(n => `${n}@c.us`));
-  const phoneToLid = new Map();
-  for (const p of pairs) {
-    const pn = cleanDigits(p.pn);
-    if (p.lid && pn) {
-      lidToPhone.set(p.lid, pn);
-      phoneToLid.set(pn, p.lid);
-    }
-  }
-  console.log(`🔗 [Responder] LIDs mapeados: ${phoneToLid.size}/${contacted.length}`);
-
-  let found = 0;
-  for (const number of contacted) {
-    const conversation = loadConversation(number);
-    if (conversation.closed || conversation.replyCount >= config.responder.maxRepliesPerContact) continue;
-
-    const candidates = [phoneToLid.get(number), `${number}@c.us`].filter(Boolean);
-    for (const chatId of candidates) {
-      try {
-        const chat = await client.getChatById(chatId);
-        const msgs = await chat.fetchMessages({ limit: 60 });
-        if (msgs.length === 0) continue;
-
-        // Si no aparece ningún mensaje propio (p. ej. el prospecto mandó muchas fotos),
-        // todo lo visible es posterior a nuestro último mensaje
-        const lastMineIdx = msgs.map(m => m.fromMe).lastIndexOf(true);
-
-        const unanswered = msgs
-          .slice(lastMineIdx + 1)
-          .filter(m => !m.fromMe && m.body && m.body.trim() !== '' && Date.now() - m.timestamp * 1000 < maxAgeMs);
-
-        if (unanswered.length > 0) {
-          found++;
-          const texts = unanswered.map(m => m.body);
-          console.log(`📬 [Responder] +${number} tiene ${texts.length} mensaje(s) sin responder: "${texts.join(' / ')}"`);
-          for (const t of texts) enqueue(client, number, chat.id._serialized, t);
-        }
-        break;
-      } catch (e) {
-        console.log(`⚠️ [Responder] No se pudo revisar ${chatId} (+${number}): ${e.message}`);
-      }
-    }
-  }
-
-  console.log(`🔎 [Responder] Revisión inicial completada: ${found} prospecto(s) con mensajes pendientes.`);
-}
-
-module.exports = { initResponder, handleIncomingMessage, handleOutgoingMessage, processPendingReplies, markBotMessage };
+module.exports = {
+  initResponder,
+  handleIncomingMessage,
+  handleOutgoingMessage,
+  markBotMessage,
+  clasificarSegmento,
+  // Para pruebas
+  _test: { generarTurno, validarReunion, textoDelMensaje, normalizarRespuesta }
+};

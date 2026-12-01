@@ -6,15 +6,9 @@ const { Client, LocalAuth } = require('whatsapp-web.js');
 const qrcode = require('qrcode-terminal');
 const config = require('./config');
 const {
-  loadNumbers,
-  loadHistory,
-  saveHistory,
   getLocalDateString,
-  getSentTodayCount,
-  getProcessedNumbersSet,
   sleep,
   getRandomInt,
-  generateRandomMessage,
   getNextScheduledTime,
   formatTime
 } = require('./utils');
@@ -28,7 +22,14 @@ const {
   formatQuestionMessage,
   formatAnswerMessage
 } = require('./quiz');
-const { initResponder, handleIncomingMessage, handleOutgoingMessage, processPendingReplies, markBotMessage } = require('./responder');
+const { initResponder, handleIncomingMessage, handleOutgoingMessage, markBotMessage, clasificarSegmento } = require('./responder');
+const leads = require('./leads');
+const { generarPrimerMensaje } = require('./primer-mensaje');
+
+// Base de prospección: los números del sistema anterior quedan descartados y se cargan los nuevos de leads.txt
+leads.abrir();
+leads.migrarAnteriores();
+leads.sincronizarArchivo();
 
 // Estado global de la aplicación
 let clientReady = false;
@@ -107,9 +108,9 @@ client.on('ready', async () => {
   clientReady = true;
   console.log('\n✅ [WhatsApp] Conexión establecida y lista para operar 24/7.');
 
-  const history = loadHistory(config.historyFile);
-  const sentToday = getSentTodayCount(history);
+  const sentToday = leads.enviadosHoy();
   console.log(`📊 Mensajes enviados hoy (${getLocalDateString()}): ${sentToday}/${config.dailyLimit}`);
+  if (leads.estaPausado()) console.log(`⏸️ Prospección en pausa (${leads.motivoPausa()}). César la retoma con /seguir.`);
 
   if (sentToday >= config.dailyLimit) {
     console.log(`📌 Cuota diaria de hoy completada (${config.dailyLimit}/${config.dailyLimit}).`);
@@ -121,12 +122,12 @@ client.on('ready', async () => {
   // Inicializar el quiz
   scheduleNextQuiz();
 
-  // Inicializar el auto-responder con ChatGPT y responder lo que quedó pendiente
-  if (initResponder()) {
-    processPendingReplies(client).catch((err) => {
-      console.error('❌ [Responder] Error revisando mensajes pendientes:', err.message);
-    });
-  }
+  // Inicializar el auto-responder con ChatGPT. Con /seguir se programa una ronda nueva.
+  initResponder({
+    alReanudar: () => {
+      if (!isSending) scheduleNextRun(false);
+    }
+  });
 });
 
 // Listener de mensajes entrantes: auto-responder a prospectos
@@ -212,9 +213,17 @@ async function executeDailyBatch() {
     console.log(`🔔 [${formatTime(new Date())}] INICIANDO RONDA DIARIA DE PROSPECCIÓN`);
     console.log('================================================================');
 
-    const history = loadHistory(config.historyFile);
-    const sentToday = getSentTodayCount(history);
+    // Negocios nuevos agregados a leads.txt desde el último arranque
+    leads.sincronizarArchivo();
 
+    if (leads.estaPausado()) {
+      console.log(`⏸️ Prospección en pausa (${leads.motivoPausa()}). No se contacta a nadie nuevo hasta /seguir.`);
+      scheduleNextRun(true);
+      isSending = false;
+      return;
+    }
+
+    const sentToday = leads.enviadosHoy();
     if (sentToday >= config.dailyLimit) {
       console.log(`⚠️ Ya se alcanzó el límite de hoy (${sentToday}/${config.dailyLimit}).`);
       scheduleNextRun(true);
@@ -222,71 +231,59 @@ async function executeDailyBatch() {
       return;
     }
 
-    const remainingQuota = config.dailyLimit - sentToday;
-    const processedNumbers = getProcessedNumbersSet(history);
-    const allNumbers = loadNumbers(config.numbersFile, config.defaultCountryCode);
-    const pendingNumbers = allNumbers.filter(num => !processedNumbers.has(num));
-
-    if (pendingNumbers.length === 0) {
-      console.warn('⚠️ No hay números pendientes en numeros.txt.');
-      console.log('👉 Agrega nuevos números a numeros.txt. El bot volverá a comprobar mañana.');
+    const batch = leads.pendientes(config.dailyLimit - sentToday);
+    if (batch.length === 0) {
+      console.warn('⚠️ No hay negocios pendientes en leads.txt.');
+      console.log('👉 Agrega negocios a leads.txt ("Nombre | teléfono | rubro"). El bot volverá a comprobar mañana.');
       scheduleNextRun(true);
       isSending = false;
       return;
     }
 
-    const batch = pendingNumbers.slice(0, remainingQuota);
     console.log(`🎯 Contactando ${batch.length} prospectos en esta ronda:\n`);
 
     for (let i = 0; i < batch.length; i++) {
-      const number = batch[i];
+      const lead = batch[i];
+      const number = lead.telefono;
       const chatId = `${number}@c.us`;
 
+      // Una reunión agendada (o /pausar) a mitad de la ronda detiene los envíos
+      if (leads.estaPausado()) {
+        console.log(`⏸️ Prospección pausada a mitad de la ronda (${leads.motivoPausa()}). Se detienen los envíos.`);
+        break;
+      }
+      // César pudo escribirle a mano mientras tanto
+      if (leads.obtener(number).estado !== leads.ESTADOS.PENDIENTE) continue;
+
       console.log(`----------------------------------------------------------------`);
-      console.log(`[${i + 1}/${batch.length}] (${formatTime(new Date())}) Contactando a +${number}...`);
+      console.log(`[${i + 1}/${batch.length}] (${formatTime(new Date())}) Contactando a ${lead.nombre || 'negocio sin nombre'} (+${number})...`);
 
       try {
         // 1. Verificar si tiene WhatsApp
         const isRegistered = await client.isRegisteredUser(chatId);
         if (!isRegistered) {
           console.log(`⚠️ El número +${number} no tiene cuenta activa en WhatsApp. Omitiendo...`);
-          history.sent.push({
-            number,
-            date: new Date().toISOString(),
-            status: 'NO_REGISTRADO',
-            error: 'No existe en WhatsApp'
-          });
-          saveHistory(config.historyFile, history);
+          leads.cambiarEstado(number, leads.ESTADOS.SIN_WHATSAPP, 'No existe en WhatsApp');
           continue;
         }
 
-        // 2. Generar mensaje con redacción y saludo aleatorio
-        const messageToSend = generateRandomMessage(config.messageVariations);
-        console.log(`📨 Mensaje generado:\n"${messageToSend}"\n`);
+        // 2. Tipo de negocio (LOCAL o CORPORATIVO) y mensaje según ese tipo
+        if (!lead.segmento) {
+          lead.segmento = await clasificarSegmento(lead);
+          leads.fijarSegmento(number, lead.segmento);
+        }
+        const messageToSend = generarPrimerMensaje(lead);
+        console.log(`📨 Mensaje generado (${lead.segmento}):\n"${messageToSend}"\n`);
 
         // 3. Enviar mensaje
         markBotMessage(messageToSend);
         await client.sendMessage(chatId, messageToSend);
+        leads.marcarEnviado(number, messageToSend);
         console.log(`✨ ¡Mensaje enviado exitosamente a +${number}!`);
-
-        history.sent.push({
-          number,
-          date: new Date().toISOString(),
-          status: 'ENVIADO',
-          messageSample: messageToSend.substring(0, 40) + '...',
-          message: messageToSend
-        });
-        saveHistory(config.historyFile, history);
 
       } catch (err) {
         console.error(`❌ Error al enviar a +${number}:`, err.message);
-        history.sent.push({
-          number,
-          date: new Date().toISOString(),
-          status: 'ERROR',
-          error: err.message
-        });
-        saveHistory(config.historyFile, history);
+        leads.cambiarEstado(number, leads.ESTADOS.ERROR, err.message);
       }
 
       // 4. Pausa humana aleatoria entre prospectos (si quedan más en este lote)
@@ -300,12 +297,8 @@ async function executeDailyBatch() {
 
     console.log('\n================================================================');
     console.log('🎉 Ronda diaria completada con éxito.');
-    const updatedCount = getSentTodayCount(history);
-    console.log(`📊 Total enviados hoy: ${updatedCount}/${config.dailyLimit}`);
-
-    const remainingTotal = loadNumbers(config.numbersFile, config.defaultCountryCode)
-      .filter(num => !getProcessedNumbersSet(history).has(num)).length;
-    console.log(`📋 Números restantes pendientes en archivo: ${remainingTotal}`);
+    console.log(`📊 Total enviados hoy: ${leads.enviadosHoy()}/${config.dailyLimit}`);
+    console.log(`📋 Negocios pendientes por contactar: ${leads.contarPorEstado().PENDIENTE}`);
     console.log('================================================================\n');
 
     // Programar la siguiente ejecución para mañana a una hora aleatoria

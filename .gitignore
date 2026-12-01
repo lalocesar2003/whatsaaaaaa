@@ -12,3 +12,6 @@ recordatorios.json
 
 # Respaldos locales
 *.bak
+
+# Base de datos de prospección (leads, conversaciones y reuniones)
+prospeccion.db*

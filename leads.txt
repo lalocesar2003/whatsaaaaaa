@@ -1,0 +1,7 @@
+# Negocios por contactar, uno por línea:
+#   Nombre del negocio | teléfono | rubro
+# Ejemplos:
+#   Abigail Spa | 987654321 | spa
+#   Estudio Jurídico Pérez | 912345678 | abogados
+# Opcional, al final: LOCAL o CORPORATIVO para forzar el tipo de mensaje.
+# El bot nunca le escribe dos veces al mismo número, aunque se repita aquí.

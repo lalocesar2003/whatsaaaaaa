@@ -1,22 +1,25 @@
 const assert = require('assert');
 const utils = require('./utils');
 const config = require('./config');
+const { generarPrimerMensaje } = require('./primer-mensaje');
 
 console.log('🧪 Probando sistema de aleatoriedad avanzada anti-bot...\n');
 
-// 1. Probar generador de mensajes variados
-console.log('📝 Generando 5 mensajes de prueba:');
-const generatedMessages = new Set();
-for (let i = 1; i <= 5; i++) {
-  const msg = utils.generateRandomMessage(config.messageVariations);
-  console.log(`\n--- Mensaje ${i} ---`);
-  console.log(msg);
-  generatedMessages.add(msg);
-  assert(msg.includes('César'), 'El mensaje debe incluir el nombre César');
-  assert(msg.includes('Ingeniería de Sistemas'), 'El mensaje debe mencionar Ingeniería de Sistemas');
+// 1. Probar generador de mensajes variados por tipo de negocio
+for (const [segmento, palabra] of [['LOCAL', 'página web'], ['CORPORATIVO', 'automatizar']]) {
+  console.log(`📝 Generando 5 mensajes de prueba (${segmento}):`);
+  const generatedMessages = new Set();
+  for (let i = 1; i <= 5; i++) {
+    const msg = generarPrimerMensaje({ nombre: 'Negocio de Prueba', segmento });
+    console.log(`\n--- Mensaje ${i} ---`);
+    console.log(msg);
+    generatedMessages.add(msg);
+    assert(msg.split('\n\n').length === 3, 'El mensaje debe tener 3 párrafos');
+    assert(segmento !== 'CORPORATIVO' || msg.includes('papeleo'), 'El mensaje corporativo debe mencionar el papeleo');
+    assert(segmento !== 'LOCAL' || msg.includes('WhatsApp'), 'El mensaje local debe mencionar WhatsApp');
+  }
+  console.log(`\nVariedad conseguida: ${generatedMessages.size} de 5 mensajes son sintácticamente únicos (${palabra}).\n`);
 }
-
-console.log(`\nVariedad conseguida: ${generatedMessages.size} de 5 mensajes son sintácticamente únicos.`);
 console.log('✅ Prueba 1: Generación de mensajes aleatorios superada.\n');
 
 // 2. Probar cálculo de ventana de tiempo aleatoria

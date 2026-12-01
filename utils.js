@@ -129,19 +129,6 @@ function getRandomInt(min, max) {
 }
 
 /**
- * Genera un mensaje variado combinando aleatoriamente saludo, presentación, contexto y propuesta.
- */
-function generateRandomMessage(variations) {
-  const pick = arr => arr[Math.floor(Math.random() * arr.length)];
-  const greeting = pick(variations.greetings);
-  const intro = pick(variations.introductions);
-  const context = pick(variations.contexts);
-  const proposal = pick(variations.proposals);
-
-  return `${greeting} ${intro} ${context} ${proposal}`;
-}
-
-/**
  * Calcula un horario aleatorio dentro de la ventana configurada.
  * Si la ventana de hoy ya pasó o está a punto de terminar, calcula el horario para mañana.
  */
@@ -182,6 +169,39 @@ function formatTime(date) {
   return date.toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
 }
 
+const DAYS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+
+/**
+ * Día legible en hora local: "sábado 05/12".
+ */
+function formatDay(date) {
+  const dd = String(date.getDate()).padStart(2, '0');
+  const mm = String(date.getMonth() + 1).padStart(2, '0');
+  return `${DAYS[date.getDay()]} ${dd}/${mm}`;
+}
+
+/**
+ * Hora legible en hora local: "4:30 PM".
+ */
+function formatHour(date) {
+  const h = date.getHours();
+  const suffix = h >= 12 ? 'PM' : 'AM';
+  return `${h % 12 || 12}:${String(date.getMinutes()).padStart(2, '0')} ${suffix}`;
+}
+
+/**
+ * Calendario de los próximos días ("- sábado 2026-12-05 (mañana)") para que ChatGPT no calcule fechas a mano.
+ */
+function buildCalendar(now = new Date(), days = 14) {
+  const lines = [];
+  for (let i = 0; i < days; i++) {
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
+    const label = i === 0 ? ' (hoy)' : i === 1 ? ' (mañana)' : '';
+    lines.push(`- ${DAYS[d.getDay()]} ${getLocalDateString(d)}${label}`);
+  }
+  return lines.join('\n');
+}
+
 module.exports = {
   normalizeNumber,
   loadNumbers,
@@ -192,7 +212,9 @@ module.exports = {
   getProcessedNumbersSet,
   sleep,
   getRandomInt,
-  generateRandomMessage,
   getNextScheduledTime,
-  formatTime
+  formatTime,
+  formatDay,
+  formatHour,
+  buildCalendar
 };
