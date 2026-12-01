@@ -278,6 +278,12 @@ async function generarTurno(lead, entrante, ahora = new Date()) {
   }
   if (r.reunion.agendada && validacion) r.reunion.inicio = validacion.inicio;
 
+  // Con la agenda llena, si el bot le promete escribirle luego, César debe enterarse
+  if (!puedeAgendar && !r.derivar && /agenda (llena|completa|ocupada)/i.test(r.mensaje)) {
+    r.derivar = true;
+    r.motivo = r.motivo || 'Quiere reunirse, pero tienes la agenda llena (límite de proyectos)';
+  }
+
   // Un cierre con respuesta afirmativa o con otro número es casi seguro un error de ChatGPT: derivar a César
   const otroNumero = /(\d[\s-]?){9,}/.test(entrante);
   if (r.rechazado && (otroNumero || (AFFIRMATIVE_RE.test(entrante) && !NEGATIVE_RE.test(entrante)))) {
