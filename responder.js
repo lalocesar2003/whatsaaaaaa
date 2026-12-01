@@ -564,5 +564,5 @@ module.exports = {
   markBotMessage,
   clasificarSegmento,
   // Para pruebas
-  _test: { generarTurno, validarReunion, textoDelMensaje, normalizarRespuesta }
+  _test: { generarTurno, validarReunion, textoDelMensaje, normalizarRespuesta, transcribir }
 };
