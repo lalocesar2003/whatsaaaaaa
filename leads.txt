@@ -5,3 +5,25 @@
 #   Estudio Jurídico Pérez | 912345678 | abogados
 # Opcional, al final: LOCAL o CORPORATIVO para forzar el tipo de mensaje.
 # El bot nunca le escribe dos veces al mismo número, aunque se repita aquí.
+
+# 03/12/2026
+Marmoles Y Vidrios Velasquez | +51976751121 | Empresa de mármoles | LOCAL
+C y G Mueblería - Melamina / Piura | +51997064667 | Tienda de muebles
+Carpinteria Espinoza | +51938677044 | Carpintero
+ELEGANCE BARBER STUDIO | +51948165193 | Barbería
+Amorela Beauty Studio | +51944555294 | Peluquería
+Beauty Escape | +51993557144 | Peluquería
+Lorenass Salon | +51936525325 | Peluquería
+MARIA SILVIA Beauty Salón | +51938189088 | Peluquería
+Color estilos beauty studio | +51931397077 | Peluquería
+David la peluquería | +51968109685 | Peluquería
+Estética Unisex Lina | +51949697316 | Peluquería
+Natty Salon Spa | +51957686767 | Peluquería
+PELUpeques | +51969824440 | Peluquería
+BRITALDOSALONSPA | +51969818815 | Peluquería
+VETPLACE Estética Canina | +51968705663 | Peluquero de mascotas
+DANIEL RODRIGUEZ ESTILISTAS | +51972059068 | Peluquería
+VANIC Salon | +51968053860 | Peluquería
+Mr. Homie BarberShop | +51951503714 | Barbería
+Neri's Stylo | +51900109811 | Peluquería
+OASIS ANIMAL VETERINARIA - PETSHOP | +51995942163 | Peluquero de mascotas

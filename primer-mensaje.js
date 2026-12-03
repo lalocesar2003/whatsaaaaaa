@@ -73,10 +73,11 @@ const elegir = lista => lista[Math.floor(Math.random() * lista.length)];
 
 /**
  * Nombre apto para el saludo: sin espacios de más, con mayúsculas normales
- * ("ABIGAIL SPA" → "Abigail Spa") y vacío si es demasiado largo.
+ * ("ABIGAIL SPA" → "Abigail Spa"), sin la descripción que suele traer Google Maps
+ * ("C y G Mueblería - Melamina / Piura" → "C y G Mueblería") y vacío si es demasiado largo.
  */
 function nombreParaSaludo(nombre) {
-  let n = String(nombre || '').replace(/\s+/g, ' ').trim();
+  let n = String(nombre || '').split(/\s[-–—/|]\s|\s*\(/)[0].replace(/\s+/g, ' ').trim();
   if (!n || n.length > 40) return '';
   if (n === n.toUpperCase() && /[A-ZÁÉÍÓÚÑ]/.test(n)) {
     n = n.toLowerCase().replace(/(^|\s)(\S)/g, (m, espacio, letra) => espacio + letra.toUpperCase());
