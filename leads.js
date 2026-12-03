@@ -89,7 +89,7 @@ function aLead(fila) {
   };
 }
 
-// ---------------- Ajustes (pausa y proyectos) ----------------
+// ---------------- Ajustes (pausa) ----------------
 
 function leerAjuste(clave, porDefecto = null) {
   const fila = abrir().prepare('SELECT valor FROM ajustes WHERE clave = ?').get(clave);
@@ -119,16 +119,12 @@ function motivoPausa() {
   return leerAjuste('motivo_pausa', '');
 }
 
-function proyectosActivos() {
-  return Number(leerAjuste('proyectos', '0')) || 0;
-}
-
-function fijarProyectos(n) {
-  guardarAjuste('proyectos', Math.max(0, Math.floor(n)));
-}
-
-function puedeAgendar() {
-  return proyectosActivos() < config.prospeccion.maxProyectos;
+/**
+ * Cupo de reuniones: se puede agendar mientras haya menos reuniones pendientes que el máximo.
+ * Una reunión deja de contar cuando ya pasó o se cancela.
+ */
+function puedeAgendar(ahora = new Date()) {
+  return proximasReuniones(ahora).length < config.prospeccion.maxReunionesPendientes;
 }
 
 // ---------------- Segmento del negocio ----------------
@@ -370,7 +366,5 @@ module.exports = {
   pausar,
   reanudar,
   motivoPausa,
-  proyectosActivos,
-  fijarProyectos,
   puedeAgendar
 };

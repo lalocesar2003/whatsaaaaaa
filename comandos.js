@@ -14,9 +14,9 @@ function ayuda() {
     '/seguir — retomar los envíos\n' +
     '/reuniones — próximas reuniones\n' +
     '/cancelar 3 — cancela la reunión #3 y libera ese horario\n' +
-    `/proyectos 1 — proyectos que tienes en curso (con ${config.prospeccion.maxProyectos} no agendo más reuniones)\n` +
     '/reactivar 987654321 — el bot vuelve a conversar con ese negocio\n\n' +
-    '_Los negocios que ya están conversando siempre reciben respuesta, aunque la prospección esté en pausa._';
+    '_Los negocios que ya están conversando siempre reciben respuesta, aunque la prospección esté en pausa._\n' +
+    `_Con ${config.prospeccion.maxReunionesPendientes} reuniones pendientes no agendo más: se liberan solas cuando pasan o con /cancelar._`;
 }
 
 function describirReunion(r) {
@@ -32,16 +32,16 @@ function estado() {
   const c = leads.contarPorEstado();
   const pausado = leads.estaPausado();
   const motivo = leads.motivoPausa();
-  const max = config.prospeccion.maxProyectos;
-  const proyectos = leads.proyectosActivos();
+  const max = config.prospeccion.maxReunionesPendientes;
+  const pendientes = leads.proximasReuniones().length;
   return '📊 *Estado de la prospección*\n\n' +
     (pausado ? `⏸️ En pausa${motivo ? ` (${motivo})` : ''}` : '▶️ Activa') + '\n' +
-    `🗂️ Proyectos en curso: ${proyectos}/${max}${proyectos >= max ? ' (no agendo más reuniones)' : ''}\n` +
+    `🗓️ Reuniones pendientes: ${pendientes}/${max}${pendientes >= max ? ' (no agendo más)' : ''}\n` +
     `📤 Enviados hoy: ${leads.enviadosHoy()}/${config.dailyLimit}\n` +
     `📋 Por contactar: ${c.PENDIENTE}\n` +
     `📨 Esperando respuesta: ${c.ENVIADO}\n` +
     `💬 Conversando: ${c.CONVERSANDO}\n` +
-    `📅 Agendados: ${c.AGENDADO} · 🙋 Derivados: ${c.DERIVADO} · 🚫 Rechazados: ${c.RECHAZADO} · 📵 Sin WhatsApp: ${c.SIN_WHATSAPP}\n\n` +
+    `✅ Agendados: ${c.AGENDADO} · 🙋 Derivados: ${c.DERIVADO} · 🚫 Rechazados: ${c.RECHAZADO} · 📵 Sin WhatsApp: ${c.SIN_WHATSAPP}\n\n` +
     `*Próximas reuniones:*\n${listaReuniones()}`;
 }
 
@@ -94,21 +94,6 @@ async function manejar(texto, { avisar, alReanudar }) {
       respuesta = id && leads.cancelarReunion(id)
         ? `🗑️ Reunión #${id} cancelada. Ese horario vuelve a estar libre.`
         : '⚠️ No encontré esa reunión. Escribe /reuniones para ver los números.';
-      break;
-    }
-
-    case 'proyectos': {
-      const n = Number(args[0]);
-      if (args[0] === undefined || isNaN(n) || n < 0) {
-        respuesta = `🗂️ Proyectos en curso: ${leads.proyectosActivos()}/${config.prospeccion.maxProyectos}. ` +
-          'Para cambiarlo: /proyectos 1';
-      } else {
-        leads.fijarProyectos(n);
-        const max = config.prospeccion.maxProyectos;
-        respuesta = `🗂️ Proyectos en curso: ${n}/${max}.` + (n >= max
-          ? ' No agendaré más reuniones: si alguien quiere reunirse, te lo paso a ti.'
-          : ' Sigo agendando reuniones.');
-      }
       break;
     }
 

@@ -85,8 +85,9 @@ module.exports = {
     // Base de datos con cada negocio, su estado, la conversación y las reuniones
     dbFile: process.env.LEADS_DB || path.join(__dirname, 'prospeccion.db'),
 
-    // Proyectos a la vez: con esta cantidad activa (comando /proyectos) el bot no agenda más reuniones
-    maxProyectos: 2,
+    // Reuniones pendientes a la vez: con esta cantidad agendada el bot no agenda más.
+    // Una reunión deja de contar cuando ya pasó o se cancela con /cancelar.
+    maxReunionesPendientes: 2,
 
     // Horario para reuniones presenciales (hora de Perú). La reunión debe empezar
     // entre las 8:00 a. m. y las 9:45 p. m. para terminar antes de las 10:00 p. m.
