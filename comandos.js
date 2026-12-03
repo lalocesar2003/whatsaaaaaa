@@ -15,8 +15,7 @@ function ayuda() {
     '/reuniones — próximas reuniones\n' +
     '/cancelar 3 — cancela la reunión #3 y libera ese horario\n' +
     '/reactivar 987654321 — el bot vuelve a conversar con ese negocio\n\n' +
-    '_Los negocios que ya están conversando siempre reciben respuesta, aunque la prospección esté en pausa._\n' +
-    `_Con ${config.prospeccion.maxReunionesPendientes} reuniones pendientes no agendo más: se liberan solas cuando pasan o con /cancelar._`;
+    '_Los negocios que ya están conversando siempre reciben respuesta, aunque la prospección esté en pausa._';
 }
 
 function describirReunion(r) {
@@ -32,11 +31,10 @@ function estado() {
   const c = leads.contarPorEstado();
   const pausado = leads.estaPausado();
   const motivo = leads.motivoPausa();
-  const max = config.prospeccion.maxReunionesPendientes;
   const pendientes = leads.proximasReuniones().length;
   return '📊 *Estado de la prospección*\n\n' +
     (pausado ? `⏸️ En pausa${motivo ? ` (${motivo})` : ''}` : '▶️ Activa') + '\n' +
-    `🗓️ Reuniones pendientes: ${pendientes}/${max}${pendientes >= max ? ' (no agendo más)' : ''}\n` +
+    `🗓️ Reuniones pendientes: ${pendientes}\n` +
     `📤 Enviados hoy: ${leads.enviadosHoy()}/${config.dailyLimit}\n` +
     `📋 Por contactar: ${c.PENDIENTE}\n` +
     `📨 Esperando respuesta: ${c.ENVIADO}\n` +

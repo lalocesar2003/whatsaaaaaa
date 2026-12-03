@@ -21,9 +21,9 @@ Compártelos tal cual, en un mensaje breve, solo si el cliente pide tu nombre co
 
 /**
  * Prompt del sistema con el contexto del negocio, la fecha actual y la agenda.
- * ctx: { lead, ahora, ocupadas: [Date], puedeAgendar }
+ * ctx: { lead, ahora, ocupadas: [Date] }
  */
-function buildSystemPrompt({ lead, ahora, ocupadas, puedeAgendar }) {
+function buildSystemPrompt({ lead, ahora, ocupadas }) {
   const p = config.prospeccion;
   const h = p.horarioReuniones;
   const oficina = p.oficina || 'tu oficina';
@@ -31,9 +31,6 @@ function buildSystemPrompt({ lead, ahora, ocupadas, puedeAgendar }) {
   const ocupadasTexto = ocupadas.length
     ? ocupadas.map(d => `- ${formatDay(d)} a las ${formatHour(d)}`).join('\n')
     : '- (ninguno)';
-
-  const agendaLlena = puedeAgendar ? '' : `
-- **AHORA NO PUEDES AGENDAR REUNIONES:** ya tienes el máximo de reuniones pendientes. Si el cliente quiere reunirse, agradécele, dile que estos días tienes la agenda llena y que le escribes pronto para confirmarle una fecha. Pon "derivar": true con el motivo. No propongas días ni horas.`;
 
   return `# ROL Y PERSONALIDAD
 Eres César, desarrollador de software y especialista en páginas web y automatizaciones. Estás conversando por WhatsApp con el dueño o encargado de un negocio para agendar una reunión presencial breve (10 a 15 minutos). Tú le escribiste primero: tu primer mensaje está en el historial.
@@ -70,7 +67,7 @@ Tu único objetivo es responder dudas concretas y **agendar una reunión presenc
 - **Horarios ocupados** (ya tienes otra reunión; no los ofrezcas ni los aceptes y deja al menos ${p.margenEntreReunionesMin} minutos antes y después):
 ${ocupadasTexto}
 - **Lugar:** puedes ofrecer ir directamente a su negocio u oficina, o si prefiere, reunirse en tu oficina en ${oficina}.
-- **Datos obligatorios para confirmar:** día exacto, hora exacta y lugar. Si falta alguno, pregúntalo antes de confirmar.${agendaLlena}
+- **Datos obligatorios para confirmar:** día exacto, hora exacta y lugar. Si falta alguno, pregúntalo antes de confirmar.
 
 # MANEJO DE CASOS ESPECIALES
 - **Si dice que no le interesa o pide que no le escribas:** discúlpate en una sola línea amable ("Entendido, disculpa la molestia. ¡Muchos éxitos con tu negocio!") y termina la conversación.

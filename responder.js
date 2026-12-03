@@ -159,10 +159,9 @@ async function clasificarSegmento(lead) {
  * Revisa que la reunión propuesta por ChatGPT se pueda agendar.
  * Devuelve { inicio } si es válida o { problema } con el motivo.
  */
-function validarReunion(reunion, ahora, ocupadas, puedeAgendar) {
+function validarReunion(reunion, ahora, ocupadas) {
   const p = config.prospeccion;
   const h = p.horarioReuniones;
-  if (!puedeAgendar) return { problema: 'ya tienes el máximo de reuniones pendientes: no puedes agendar ninguna más' };
 
   const f = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(reunion.fecha || '').trim());
   const t = /^(\d{1,2}):(\d{2})$/.exec(String(reunion.hora || '').trim());
@@ -241,8 +240,7 @@ async function pedirJSON(mensajes) {
  */
 async function generarTurno(lead, entrante, ahora = new Date()) {
   const ocupadas = leads.proximasReuniones(ahora).map(r => r.inicio);
-  const puedeAgendar = leads.puedeAgendar(ahora);
-  const system = buildSystemPrompt({ lead, ahora, ocupadas, puedeAgendar });
+  const system = buildSystemPrompt({ lead, ahora, ocupadas });
   const historial = leads.historial(lead.telefono, 20).map(m => ({
     role: m.rol === 'prospecto' ? 'user' : 'assistant',
     content: m.texto
@@ -250,7 +248,7 @@ async function generarTurno(lead, entrante, ahora = new Date()) {
 
   let mensajes = [{ role: 'system', content: system }, ...historial];
   let r = await pedirJSON(mensajes);
-  let validacion = r.reunion.agendada ? validarReunion(r.reunion, ahora, ocupadas, puedeAgendar) : null;
+  let validacion = r.reunion.agendada ? validarReunion(r.reunion, ahora, ocupadas) : null;
 
   // Horario inválido (hoy, ocupado, fuera de horario...): se pide otra respuesta una vez
   if (validacion && validacion.problema) {
@@ -266,7 +264,7 @@ async function generarTurno(lead, entrante, ahora = new Date()) {
       }
     ];
     r = await pedirJSON(mensajes);
-    validacion = r.reunion.agendada ? validarReunion(r.reunion, ahora, ocupadas, puedeAgendar) : null;
+    validacion = r.reunion.agendada ? validarReunion(r.reunion, ahora, ocupadas) : null;
     if (validacion && validacion.problema) {
       r = normalizarRespuesta({
         mensaje: 'Déjame revisar bien mi agenda y te confirmo el horario en un rato 👍',
@@ -277,12 +275,6 @@ async function generarTurno(lead, entrante, ahora = new Date()) {
     }
   }
   if (r.reunion.agendada && validacion) r.reunion.inicio = validacion.inicio;
-
-  // Con la agenda llena, si el bot le promete escribirle luego, César debe enterarse
-  if (!puedeAgendar && !r.derivar && /agenda (llena|completa|ocupada)/i.test(r.mensaje)) {
-    r.derivar = true;
-    r.motivo = r.motivo || 'Quiere reunirse, pero ya tienes el máximo de reuniones pendientes';
-  }
 
   // Un cierre con respuesta afirmativa o con otro número es casi seguro un error de ChatGPT: derivar a César
   const otroNumero = /(\d[\s-]?){9,}/.test(entrante);
@@ -431,7 +423,6 @@ async function processQueue(client, number) {
         if (!yaPausado) leads.pausar(`reunión con ${lead.nombre || '+' + number}`);
         pendingByNumber.delete(number);
         const pendientes = leads.proximasReuniones().length;
-        const max = config.prospeccion.maxReunionesPendientes;
         console.log(`📅 [Responder] Reunión #${id} agendada con +${number}: ${formatDay(inicio)} ${formatHour(inicio)} (${result.reunion.lugar})`);
         await notifyCesar(client,
           `📅 *¡Reunión agendada!* (#${id})\n\n🏪 ${describirLead(lead)}\n` +
@@ -440,10 +431,7 @@ async function processQueue(client, number) {
             ? '⏸️ La prospección ya estaba en pausa.'
             : '⏸️ Pausé la prospección: no contactaré negocios nuevos hasta que me escribas /seguir. ' +
               'Los que ya están conversando siguen recibiendo respuesta.') +
-          `\n🗓️ Reuniones pendientes: ${pendientes}/${max}.` +
-          (pendientes >= max
-            ? ' No agendo más hasta que pase alguna o la canceles con /cancelar.'
-            : '') +
+          `\n🗓️ Reuniones pendientes: ${pendientes} (/reuniones para verlas).` +
           '\n\n_El bot ya no le responde a este negocio: sigue tú._');
       } else if (result.rechazado) {
         leads.cambiarEstado(number, ESTADOS.RECHAZADO, incoming.slice(0, 200));

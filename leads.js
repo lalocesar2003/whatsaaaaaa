@@ -119,13 +119,6 @@ function motivoPausa() {
   return leerAjuste('motivo_pausa', '');
 }
 
-/**
- * Cupo de reuniones: se puede agendar mientras haya menos reuniones pendientes que el máximo.
- * Una reunión deja de contar cuando ya pasó o se cancela.
- */
-function puedeAgendar(ahora = new Date()) {
-  return proximasReuniones(ahora).length < config.prospeccion.maxReunionesPendientes;
-}
 
 // ---------------- Segmento del negocio ----------------
 
@@ -365,6 +358,5 @@ module.exports = {
   estaPausado,
   pausar,
   reanudar,
-  motivoPausa,
-  puedeAgendar
+  motivoPausa
 };

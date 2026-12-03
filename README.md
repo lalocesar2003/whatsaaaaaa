@@ -84,7 +84,7 @@ La primera vez que arranca, el bot marca como `DESCARTADO` todos los números de
   - Al menos **90 minutos** entre reuniones (`margenEntreReunionesMin`) y como máximo 30 días adelante.
   - Si ChatGPT confirma un horario inválido, el bot le pide otra respuesta. Si vuelve a fallar, responde "Déjame revisar bien mi agenda…" y deriva el chat a César.
 - **Al agendar:** el negocio pasa a `AGENDADO`, la prospección **se pausa sola** y César recibe un aviso `📅`. Los negocios que ya conversan siguen recibiendo respuesta, y también pueden agendar, pero solo en horarios libres.
-- **Límite de reuniones:** con **2 reuniones pendientes** (`maxReunionesPendientes`), el bot no agenda más: le dice al cliente que estos días tiene la agenda llena, que le escribe pronto, y deriva el chat a César. Una reunión deja de contar sola cuando ya pasó, o al cancelarla con `/cancelar`.
+- **Sin límite de reuniones:** agenda todas las que pidan los negocios, siempre que no se crucen con otra (90 minutos de separación).
 - **Notas de voz:** se transcriben con `gpt-4o-mini-transcribe`. Si no se puede, el chat pasa a César con un aviso `🙋`.
 - **Fotos, videos, archivos y ubicaciones:** ChatGPT recibe una descripción ("[Envió una foto: …]"). Los stickers y reacciones se ignoran.
 - **Respuesta:** espera de 1 a 3 min y agrupa los mensajes seguidos en una sola respuesta. Máximo 10 respuestas por negocio; después el chat pasa a César.
@@ -102,7 +102,7 @@ César le escribe al número del bot:
 | `/pausar` | No contactar negocios nuevos (los que ya conversan siguen recibiendo respuesta) |
 | `/seguir` | Retomar los envíos (programa una ronda hoy si aún hay tiempo) |
 | `/reuniones` | Próximas reuniones con su número |
-| `/cancelar 3` | Cancela la reunión #3 y libera ese horario (y su cupo) |
+| `/cancelar 3` | Cancela la reunión #3 y libera ese horario |
 | `/reactivar 987654321` | El bot vuelve a conversar con ese negocio (por ejemplo, tras una derivación) |
 
 Cualquier otro mensaje que empiece con `/` muestra la ayuda. Los mensajes sin `/` se ignoran, salvo `promos`.
@@ -237,7 +237,7 @@ Para la instalación desde cero, ver [`UBUNTU_SERVER_SETUP.md`](./UBUNTU_SERVER_
 
 | Commit | Cambio |
 |---|---|
-| — | El límite manual de proyectos (`/proyectos`) se cambia por un límite automático de 2 reuniones pendientes |
+| — | Se quitó el límite de proyectos (`/proyectos`): las reuniones son ilimitadas, solo no pueden cruzarse |
 | `bb071be` y siguientes | Prospección nueva: base SQLite, mensajes por tipo de negocio, precios y agenda de reuniones, pausa automática, comandos de César y notas de voz. Los números del sistema anterior quedan descartados |
 | `d193228` | El módulo de promos (antes solo en el servidor) pasa al repositorio |
 | — | Se quitó el módulo de recordatorios (no se usaba) |
