@@ -250,7 +250,9 @@ async function generarTurno(lead, entrante, ahora = new Date()) {
 
   let mensajes = [{ role: 'system', content: system }, ...historial];
   let r = await pedirJSON(mensajes);
-  if (r.automatico) return r; // Respuesta automática del negocio: no se contesta
+  // Respuesta automática del negocio: no se contesta (y nunca cuenta como rechazo)
+  if (r.rechazado && automaticos.esRespuestaAutomatica(entrante)) r.automatico = true;
+  if (r.automatico) return { ...r, mensaje: '', rechazado: false, derivar: false };
 
   let validacion = r.reunion.agendada ? validarReunion(r.reunion, ahora, ocupadas) : null;
 

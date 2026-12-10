@@ -16,6 +16,8 @@ const PATRONES = [
   /\b(te|le|los|las) (responderemos|atenderemos|contactaremos|escribiremos)\b/,
   /\bnos (comunicaremos|pondremos en contacto|contactaremos)\b/,
   /\bfuera (de|del) (nuestro )?horario\b/,
+  /\bno (podemos|estamos) (atenderte|atenderle|atenderlos|disponibles)\b/,
+  /\b(te|le|les) (escribimos|respondemos|contestamos|atendemos) (apenas|en cuanto|lo antes|lo mas pronto|pronto|en breve)/,
   /\b(mensaje|respuesta) automatic/
 ];
 
