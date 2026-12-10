@@ -3,6 +3,7 @@ const config = require('./config');
 const leads = require('./leads');
 const comandos = require('./comandos');
 const { buildSystemPrompt } = require('./prompt');
+const automaticos = require('./automaticos');
 const { sleep, getRandomInt, formatTime, formatDay, formatHour, getLocalDateString } = require('./utils');
 
 const { ESTADOS } = leads;
@@ -215,7 +216,8 @@ function normalizarRespuesta(r) {
     },
     rechazado: !!(r && r.rechazado === true),
     derivar: !!(r && r.derivar === true),
-    motivo: String((r && r.motivo) || '').trim()
+    motivo: String((r && r.motivo) || '').trim(),
+    automatico: !!(r && r.automatico === true)
   };
 }
 
@@ -248,6 +250,8 @@ async function generarTurno(lead, entrante, ahora = new Date()) {
 
   let mensajes = [{ role: 'system', content: system }, ...historial];
   let r = await pedirJSON(mensajes);
+  if (r.automatico) return r; // Respuesta automática del negocio: no se contesta
+
   let validacion = r.reunion.agendada ? validarReunion(r.reunion, ahora, ocupadas) : null;
 
   // Horario inválido (hoy, ocupado, fuera de horario...): se pide otra respuesta una vez
@@ -397,16 +401,23 @@ async function processQueue(client, number) {
         await derivar(client, lead, `La conversación ya lleva ${lead.respuestas} respuestas del bot`, incoming);
         return;
       }
-      leads.cambiarEstado(number, ESTADOS.CONVERSANDO);
 
       // --- GENERAR RESPUESTA CON CHATGPT ---
       const result = await generarTurno(lead, incoming);
+
+      // Respuesta automática del negocio: silencio, se espera a que escriba una persona
+      if (result.automatico) {
+        leads.etiquetarUltimoComoAutomatico(number);
+        console.log(`🤖 [Responder] ChatGPT detectó una respuesta automática de +${number}. No se contesta.`);
+        continue;
+      }
 
       // Si César escribió a mano mientras se generaba la respuesta, no enviar
       if (leads.obtener(number).cesarEnChat) {
         console.log(`✋ [Responder] +${number} ya está en manos de César. Respuesta descartada.`);
         return;
       }
+      leads.cambiarEstado(number, ESTADOS.CONVERSANDO);
 
       // --- ENVIAR RESPUESTA ---
       await sendAsBot(client, entry.chatId, result.mensaje);
@@ -524,6 +535,14 @@ async function handleIncomingMessage(client, msg) {
     return;
   }
   if (!responderActive) return;
+
+  // Bienvenida automática de WhatsApp Business a nuestro primer mensaje: no se contesta.
+  // (Ya iniciada la conversación, lo decide ChatGPT con el contexto.)
+  if (lead.respuestas === 0 && automaticos.esRespuestaAutomatica(texto)) {
+    leads.guardarMensaje(number, 'prospecto', automaticos.ETIQUETA + texto);
+    console.log(`🤖 [Responder] Respuesta automática de +${number}; se espera a que escriba una persona: "${texto.slice(0, 100)}"`);
+    return;
+  }
 
   console.log(`\n💬 [Responder] (${formatTime(new Date())}) Mensaje de +${number}: "${texto}"`);
   enqueue(client, number, msg.from, texto);

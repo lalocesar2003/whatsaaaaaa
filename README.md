@@ -89,6 +89,7 @@ La primera vez que arranca, el bot marca como `DESCARTADO` todos los números de
 - **Fotos, videos, archivos y ubicaciones:** ChatGPT recibe una descripción ("[Envió una foto: …]"). Los stickers y reacciones se ignoran.
 - **Respuesta:** espera de 1 a 3 min y agrupa los mensajes seguidos en una sola respuesta. Máximo 10 respuestas por negocio; después el chat pasa a César.
 - **Avisos a César:** `📅` reunión agendada, `🚫` no interesado, `🙋` derivado, `📩` mensaje nuevo de un negocio agendado, rechazado o derivado.
+- **Respuestas automáticas de WhatsApp Business** (`automaticos.js`): bienvenidas tipo "Gracias por comunicarte con… ¿Cómo podemos ayudarte?", mensajes de ausencia y menús. El bot **no les contesta** y el negocio sigue en `ENVIADO` (esperando que escriba una persona); no cuentan como respuesta. Dos filtros: frases típicas en la primera respuesta del negocio y, para el resto, ChatGPT marca `"automatico": true`. Se guardan en el historial con la etiqueta `[Respuesta automática del negocio]` y `/estado` muestra cuántas hubo.
 - **Rechazos dudosos:** si ChatGPT cierra la conversación, pero el mensaje es afirmativo ("sí", "claro", "me escribes"…) o trae otro número, el bot deriva a César en vez de cerrar. "No me interesa" sí cierra.
 - **César escribe a mano:** si César escribe en el chat de un negocio desde su celular, el bot deja de responderle (lo detecta con `message_create`; los mensajes del propio bot se registran antes de enviarse con `markBotMessage`). Si el negocio aún estaba `PENDIENTE`, ya no recibe el primer mensaje.
 
@@ -98,7 +99,7 @@ César le escribe al número del bot:
 
 | Comando | Qué hace |
 |---|---|
-| `/estado` | Pausa, reuniones pendientes, enviados hoy, pendientes por contactar, conversaciones y próximas reuniones |
+| `/estado` | Pausa, reuniones pendientes, enviados hoy, pendientes por contactar, bienvenidas automáticas, conversaciones y próximas reuniones |
 | `/pausar` | No contactar negocios nuevos (los que ya conversan siguen recibiendo respuesta) |
 | `/seguir` | Retomar los envíos (programa una ronda hoy si aún hay tiempo) |
 | `/reuniones` | Próximas reuniones con su número |
@@ -167,6 +168,7 @@ whatsapp-bot/
 ├── primer-mensaje.js     # Primer mensaje según el tipo de negocio
 ├── prompt.js             # Instrucciones para ChatGPT (precios, agenda, casos especiales)
 ├── responder.js          # Auto-responder: cola, ChatGPT, validación de reuniones, audios
+├── automaticos.js        # Reconoce las respuestas automáticas de WhatsApp Business
 ├── comandos.js           # Comandos de César (/estado, /pausar, /seguir...)
 ├── promos.js             # Promos de restaurantes
 ├── quiz.js               # Lógica del quiz (rotación, conteo diario, ventana de inicio)
@@ -237,6 +239,7 @@ Para la instalación desde cero, ver [`UBUNTU_SERVER_SETUP.md`](./UBUNTU_SERVER_
 
 | Commit | Cambio |
 |---|---|
+| — | El bot no les contesta a las bienvenidas automáticas de WhatsApp Business; los rechazos que solo eran una bienvenida vuelven a esperar respuesta |
 | — | Se quitó el límite de proyectos (`/proyectos`): las reuniones son ilimitadas, solo no pueden cruzarse |
 | `bb071be` y siguientes | Prospección nueva: base SQLite, mensajes por tipo de negocio, precios y agenda de reuniones, pausa automática, comandos de César y notas de voz. Los números del sistema anterior quedan descartados |
 | `d193228` | El módulo de promos (antes solo en el servidor) pasa al repositorio |

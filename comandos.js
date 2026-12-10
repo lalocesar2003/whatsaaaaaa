@@ -38,6 +38,7 @@ function estado() {
     `📤 Enviados hoy: ${leads.enviadosHoy()}/${config.dailyLimit}\n` +
     `📋 Por contactar: ${c.PENDIENTE}\n` +
     `📨 Esperando respuesta: ${c.ENVIADO}\n` +
+    `🤖 Bienvenidas automáticas (sin contestar): ${leads.contarAutomaticos()}\n` +
     `💬 Conversando: ${c.CONVERSANDO}\n` +
     `✅ Agendados: ${c.AGENDADO} · 🙋 Derivados: ${c.DERIVADO} · 🚫 Rechazados: ${c.RECHAZADO} · 📵 Sin WhatsApp: ${c.SIN_WHATSAPP}\n\n` +
     `*Próximas reuniones:*\n${listaReuniones()}`;

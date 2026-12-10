@@ -2,6 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const config = require('./config');
 const { normalizeNumber, loadNumbers, loadHistory, getLocalDateString } = require('./utils');
+const automaticos = require('./automaticos');
 
 // Base de datos SQLite incluida en Node 22.13+ (avisa que es experimental al cargar)
 const { DatabaseSync } = require('node:sqlite');
@@ -232,6 +233,38 @@ function migrarAnteriores() {
   return total;
 }
 
+/**
+ * Una sola vez: marca como automáticas las bienvenidas de WhatsApp Business que ya
+ * están en el historial, y los negocios que quedaron como "rechazo" solo por una
+ * de ellas vuelven a esperar respuesta.
+ */
+function migrarAutomaticos() {
+  if (leerAjuste('automaticos') === '1') return 0;
+  // Solo la primera respuesta de cada negocio, igual que el filtro en vivo
+  const filas = abrir().prepare(
+    "SELECT id, telefono, texto FROM mensajes WHERE id IN (SELECT MIN(id) FROM mensajes WHERE rol = 'prospecto' GROUP BY telefono)"
+  ).all();
+  const etiquetar = abrir().prepare('UPDATE mensajes SET texto = ? WHERE id = ?');
+  let total = 0;
+  for (const f of filas) {
+    if (f.texto.startsWith(automaticos.ETIQUETA) || !automaticos.esRespuestaAutomatica(f.texto)) continue;
+    etiquetar.run(automaticos.ETIQUETA + f.texto, f.id);
+    total++;
+  }
+  const rechazosFalsos = abrir().prepare(`
+    SELECT l.telefono FROM leads l WHERE l.estado = ?
+      AND EXISTS (SELECT 1 FROM mensajes m WHERE m.telefono = l.telefono AND m.rol = 'prospecto')
+      AND NOT EXISTS (
+        SELECT 1 FROM mensajes m WHERE m.telefono = l.telefono AND m.rol = 'prospecto' AND m.texto NOT LIKE ?
+      )`).all(ESTADOS.RECHAZADO, automaticos.ETIQUETA + '%');
+  for (const { telefono } of rechazosFalsos) {
+    cambiarEstado(telefono, ESTADOS.ENVIADO, 'Era una respuesta automática, no un rechazo');
+  }
+  guardarAjuste('automaticos', '1');
+  console.log(`🤖 [Leads] ${total} respuesta(s) automática(s) marcadas en el historial; ${rechazosFalsos.length} negocio(s) vuelven a esperar respuesta.`);
+  return total;
+}
+
 // ---------------- Consultas y cambios de estado ----------------
 
 function obtener(telefono) {
@@ -302,6 +335,21 @@ function guardarMensaje(telefono, rol, texto) {
  * Últimos mensajes con un negocio, del más antiguo al más reciente.
  * rol: "bot", "prospecto" o "cesar" (escrito a mano).
  */
+/** Marca como automático el último mensaje guardado del negocio (lo detectó ChatGPT). */
+function etiquetarUltimoComoAutomatico(telefono) {
+  abrir().prepare(`
+    UPDATE mensajes SET texto = ? || texto
+    WHERE id = (SELECT MAX(id) FROM mensajes WHERE telefono = ? AND rol = 'prospecto') AND texto NOT LIKE ?`)
+    .run(automaticos.ETIQUETA, telefono, automaticos.ETIQUETA + '%');
+}
+
+/** Cuántos negocios mandaron una respuesta automática. */
+function contarAutomaticos() {
+  return abrir().prepare(
+    "SELECT COUNT(DISTINCT telefono) AS n FROM mensajes WHERE rol = 'prospecto' AND texto LIKE ?"
+  ).get(automaticos.ETIQUETA + '%').n;
+}
+
 function historial(telefono, limite = 20) {
   return abrir().prepare('SELECT rol, texto FROM mensajes WHERE telefono = ? ORDER BY id DESC LIMIT ?')
     .all(telefono, limite).reverse();
@@ -340,6 +388,7 @@ module.exports = {
   parsearLinea,
   sincronizarArchivo,
   migrarAnteriores,
+  migrarAutomaticos,
   obtener,
   pendientes,
   enviadosHoy,
@@ -351,6 +400,8 @@ module.exports = {
   marcarCesarEnChat,
   reactivar,
   guardarMensaje,
+  etiquetarUltimoComoAutomatico,
+  contarAutomaticos,
   historial,
   agendarReunion,
   proximasReuniones,

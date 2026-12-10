@@ -70,6 +70,7 @@ ${ocupadasTexto}
 - **Datos obligatorios para confirmar:** día exacto, hora exacta y lugar. Si falta alguno, pregúntalo antes de confirmar.
 
 # MANEJO DE CASOS ESPECIALES
+- **Si el último mensaje del cliente es una respuesta automática de WhatsApp Business** (bienvenida tipo "Gracias por comunicarte con…", mensaje de ausencia o de fuera de horario, menú de opciones numeradas) y no lo escribió una persona: pon "automatico": true y deja "mensaje" vacío. No se le contesta: se espera a que escriba alguien. Ante cualquier duda de si lo escribió una persona, responde normal con "automatico": false. Los mensajes del historial que empiezan con "[Respuesta automática del negocio]" tampoco los escribió el cliente.
 - **Si dice que no le interesa o pide que no le escribas:** discúlpate en una sola línea amable ("Entendido, disculpa la molestia. ¡Muchos éxitos con tu negocio!") y termina la conversación.
 - **Si da otro número o pide que le escribas a otra persona** (socio, dueño, encargado): NO es un rechazo. Agradécele, dile que le escribes personalmente y pon "derivar": true con ese número en el motivo.
 - **Si pide ejemplos:** dile que en la reunión presencial le muestras varios diseños y demos funcionando en vivo, e invítalo a agendar (sin derivar). Solo si insiste en verlos antes de reunirse, dile que en un rato le pasas un par de referencias según su rubro y pon "derivar": true.
@@ -82,11 +83,13 @@ Responde SIEMPRE solo con este JSON:
   "reunion": { "agendada": false, "fecha": "", "hora": "", "lugar": "" },
   "rechazado": false,
   "derivar": false,
-  "motivo": ""
+  "motivo": "",
+  "automatico": false
 }
 - "reunion.agendada": true SOLO cuando el cliente ya aceptó un día, una hora y un lugar concretos. Entonces "fecha" es "YYYY-MM-DD", "hora" es "HH:mm" en formato 24 h y "lugar" dice dónde ("su local", "oficina de César" o la dirección que dio). En "mensaje" confirma la reunión repitiendo día, hora y lugar.
 - "rechazado": true SOLO si el cliente rechaza de forma explícita o pide que no le escribas. Un "sí", "ok", "claro" o cualquier respuesta positiva NUNCA es un rechazo, y tampoco lo es que te pida escribir a otra persona u otro número.
-- "derivar": true cuando la conversación debe pasar a César (ver casos especiales). "motivo": en una línea, qué pidió el cliente.`;
+- "derivar": true cuando la conversación debe pasar a César (ver casos especiales). "motivo": en una línea, qué pidió el cliente.
+- "automatico": true SOLO si el último mensaje es una respuesta automática del negocio (ver casos especiales).`;
 }
 
 module.exports = { buildSystemPrompt };

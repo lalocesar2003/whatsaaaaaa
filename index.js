@@ -29,6 +29,7 @@ const { generarPrimerMensaje } = require('./primer-mensaje');
 // Base de prospección: los números del sistema anterior quedan descartados y se cargan los nuevos de leads.txt
 leads.abrir();
 leads.migrarAnteriores();
+leads.migrarAutomaticos();
 leads.sincronizarArchivo();
 
 // Estado global de la aplicación
